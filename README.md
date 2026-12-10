@@ -38,7 +38,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 - [Development](#development)
 - [Testing](#testing)
 - [Architecture](#architecture)
-- [Background jobs](#background-jobs)
+- [Integrations and background jobs](#integrations-and-background-jobs)
 - [Deployment](#deployment)
 - [Troubleshooting](#troubleshooting)
 - [Documentation index](#documentation-index)
@@ -54,6 +54,8 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 - OpenAPI documentation (NelmioApiDoc) at `/api/doc` and `/admin/api/doc`.
 - On-the-fly image resizing and cropping (`/images/{type}/{crop}/{width}x{height}/{image}`, Intervention Image).
 - Asynchronous processing with Symfony Messenger (three priority queues plus a notification queue).
+- CMS embeds (banner, contact form, FAQ group, image gallery) that can be inserted into content.
+- Per-site actions in the admin: reset the API token and clear the cache of the public website.
 
 ## Tech stack
 
@@ -112,7 +114,7 @@ make install            # composer install
 make install-editor     # CKEditor and elFinder assets
 make jwt-keys           # JWT keypair into config/jwt (one-time)
 make migrate            # Doctrine migrations (dev and test databases)
-make yarn-install       # JS dependencies
+make yarn-install       # JS dependencies (the nodejs container also installs and watches on start)
 make yarn-dev           # build assets (or: make yarn-watch)
 ```
 
@@ -126,7 +128,17 @@ make yarn-dev           # build assets (or: make yarn-watch)
 | Adminer | `https://adminer.cms-admin.local` |
 | MySQL from the host | `127.0.0.1:3307` (with the override file) |
 
-There is no default account and no console command to create one. Create the first administrator by hashing a password with `make php-console` then `bin/console security:hash-password` and inserting the `user` row (the same approach is described in [docs/deploy.md](./docs/deploy.md), section 9), or restore a database dump.
+The migrations create one supervisor account, `super-admin@example.com` (`migrations/2026/Version20261025205807.php`). Only its password hash is in the repository. To set your own password, run this inside `make php-console` and copy the resulting hash:
+
+```bash
+bin/console security:hash-password
+```
+
+Then open a MySQL shell with `make mysql-console` and run, with your hash in place of `<hash>`:
+
+```sql
+UPDATE cms_admin.users SET password = '<hash>' WHERE email = 'super-admin@example.com';
+```
 
 ## Configuration
 
@@ -162,7 +174,7 @@ Production-only variables (`APP_IMAGE`, `APP_TAG`, `HTTP_PORT`, `RUN_MIGRATIONS`
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/api/sites/auth/login` | Obtain a token |
-| POST | `/sites/auth/refresh-token` | Refresh a token (route as declared in `AuthController`) |
+| POST | `/sites/auth/refresh-token` | Refresh a token (path as declared in `AuthController`, without the `/api` prefix) |
 | GET | `/api/sites/{id}` | Site details |
 | GET | `/api/sites/{id}/pages` | Page collection |
 | GET | `/api/sites/{id}/pages/{slug}` | Page details |
@@ -170,6 +182,8 @@ Production-only variables (`APP_IMAGE`, `APP_TAG`, `HTTP_PORT`, `RUN_MIGRATIONS`
 | GET | `/api/sites/{id}/banners/random` | Random banner |
 | POST | `/api/sites/{id}/contacts` | Submit a contact request |
 
+- **API documentation**: `/api/doc` asks for HTTP Basic credentials (the `api_doc_users` provider in `config/packages/security.yaml`); `/admin/api/doc` uses the admin login.
+- **Admin API**: `GET /admin/api/cms-embeds` lists the available CMS embeds.
 - Request examples live in [tests/_https](./tests/_https) (`.http` files for the IDE HTTP client).
 - List all routes: `make php-console`, then `bin/console debug:router`.
 
@@ -188,7 +202,11 @@ Run `make help` for the full list. Frequently used targets:
 | `make yarn-install` / `yarn-dev` / `yarn-watch` / `yarn-build` | Frontend build |
 | `make lint` / `make lint-fix` | PHP-CS-Fixer check / fix |
 
-Schema changes go through migrations: generate with `bin/console make:migration` inside `make php-console`, then run `make migrate`. Maintenance of the production `Dockerfile` (versions, extensions, `.dockerignore`) is done by the global Claude skill `fix-dockerfile`; its script runs on the host: `bash ~/.claude/skills/fix-dockerfile/scripts/check.sh`. Migration formatting is done by the global Claude skill `fix-migrations` (`~/.claude/skills/fix-migrations`); the hand-formatted references are `migrations/2026/Version20261022154442.php` (generated DDL) and `Version20261022154456.php` (data SQL).
+Schema changes go through migrations: generate with `bin/console make:migration` inside `make php-console`, then run `make migrate`. Migration formatting is done by the global Claude skill `fix-migrations` (`~/.claude/skills/fix-migrations`); see `migrations/2026/Version20261025205802.php` (DDL) and `migrations/2026/Version20261025205807.php` (data SQL) for the expected style. Maintenance of the production `Dockerfile` (versions, extensions, `.dockerignore`) is done by the global Claude skill `fix-dockerfile`; its script runs on the host:
+
+```bash
+bash ~/.claude/skills/fix-dockerfile/scripts/check.sh
+```
 
 ## Testing
 
@@ -196,6 +214,8 @@ Schema changes go through migrations: generate with `bin/console make:migration`
 
 - Manual HTTP request collections in [tests/_https](./tests/_https) (API login, page, sitemap, banners, contact, cache clear), configured through `tests/_https/http-client.env.json`.
 - Code style check: `make lint`.
+
+The `make fixtures` target does not work either: DoctrineFixturesBundle is not installed.
 
 ## Architecture
 
@@ -222,7 +242,13 @@ Dockerfile                 Production image (targets: app, nginx)
 
 Message buses (`config/packages/messenger.yaml`): `command.bus` (default, wraps handlers in a Doctrine transaction), `query.bus`, `event.bus` (handlers optional).
 
-## Background jobs
+## Integrations and background jobs
+
+### Public site cache clear
+
+The cache-clear action of a site in the admin sends `POST <site domain>/lucked-me-cms-client/cache-clear` with the site token in the `X-API-KEY` header (`src/MessageHandler/Command/Site/SiteCacheClearHandler.php`). TLS certificate verification is disabled for this request. An example request is in [tests/_https/clients/cache-clear.http](./tests/_https/clients/cache-clear.http).
+
+### Messenger queues
 
 Messages implementing `HighPriorityAsyncMessageInterface`, `StandardPriorityAsyncMessageInterface` or `LowPriorityAsyncMessageInterface` (in `src/Contract/Message`) are routed to `queue_high_priority`, `queue_standard_priority` and `queue_low_priority`; failed messages go to the `failed` transport. A `queue_notification` transport is defined but has no routing yet. The default transport is Doctrine (`MESSENGER_TRANSPORT_DSN`); the production image also contains the `amqp` and `redis` PHP extensions.
 
@@ -252,6 +278,8 @@ docker compose -f docker-compose.prod.yaml --env-file .env.prod.local up -d --bu
 | Logs, status, shell | `make prod-logs`, `make prod-ps`, `make prod-console` |
 | Check the frontend build only | `make prod-assets` |
 | Start the messenger worker | `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local --profile worker up -d` |
+
+**Change the seeded account after the first start**: the migrations also run in production and create `super-admin@example.com` with the supervisor role. Set a new password (see [docs/deploy.md](./docs/deploy.md), section 9, for the production commands) or remove the user once you have your own.
 
 Notes: the Symfony cache is rebuilt on every php-fpm start, so `LOCALES` and `DEFAULT_LOCALE` come from `.env.prod.local`. Data lives in the named volumes `mysql`, `storage`, `sessions`, `uploaded`, `jwt`. Full guide: [docs/deploy.md](./docs/deploy.md).
 
