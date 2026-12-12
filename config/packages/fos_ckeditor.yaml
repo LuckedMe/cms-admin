@@ -14,7 +14,8 @@ fos_ck_editor:
             contentsCss: 'assets/css/admin-editor.css'
             allowedContent: true
             # extraAllowedContent: '*[*]{*}(*)'
-            autoParagraph: true
+            # false: with true, Vue tags (<v-list> etc.) gain empty <p>&nbsp;</p> rows on every Source toggle
+            autoParagraph: false
             # startupMode: 'source'
             # enterMode: CKEDITOR.ENTER_BR
             versionCheck: false
@@ -30,7 +31,8 @@ fos_ck_editor:
             extraPlugins: 'cms-embed' # 'youtube,iframe,image2'
             allowedContent: true
             # extraAllowedContent: '*[*]{*}(*)'
-            autoParagraph: true
+            # false: with true, Vue tags (<v-list> etc.) gain empty <p>&nbsp;</p> rows on every Source toggle
+            autoParagraph: false
             startupMode: 'source'
             # enterMode: CKEDITOR.ENTER_BR
             versionCheck: false
@@ -46,7 +48,8 @@ fos_ck_editor:
             allowedContent: true
             # extraAllowedContent: '*[*]{*}(*)'
             disallowedContent: 'h1;h2;h3;h4;pre;address;div'
-            autoParagraph: true
+            # false: with true, Vue tags (<v-list> etc.) gain empty <p>&nbsp;</p> rows on every Source toggle
+            autoParagraph: false
             # startupMode: 'source'
             # enterMode: CKEDITOR.ENTER_BR
             versionCheck: false
@@ -62,7 +65,8 @@ fos_ck_editor:
             extraPlugins: 'email-template-site-contact'
             allowedContent: true
             # extraAllowedContent: '*[*]{*}(*)'
-            autoParagraph: true
+            # false: with true, Vue tags (<v-list> etc.) gain empty <p>&nbsp;</p> rows on every Source toggle
+            autoParagraph: false
             versionCheck: false
 
     plugins:
