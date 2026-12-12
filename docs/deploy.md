@@ -16,7 +16,7 @@ Browser ─https─► Cloudflare (TLS, redirect to https) ─tunnel─► cloud
 ```
 
 - The VPS has no public IP. Cloudflare terminates TLS, so nginx in the stack listens on plain HTTP `:80`: no certificates and no http→https redirect in the project.
-- **One domain, split by path**: `/admin` (Sonata admin, elFinder), `/api` (site API with JWT), and the static prefixes `/assets`, `/bundles`, `/uploaded`. The app serves all of them itself; Traefik only forwards these paths to the stack.
+- **One domain, split by path**: `/admin` (Sonata admin, elFinder), `/api` (site API with JWT), and the static prefixes `/assets`, `/bundles`, `/uploaded`. The app serves all of them itself; Traefik only forwards these paths to the stack (router labels in `docker-compose.traefik.yaml`, section 6).
 - `docker-compose.prod.yaml` (project name `cms-admin-prod`) starts `php-fpm`, `nginx`, `mysql` and, optionally, `messenger-worker` (profile `worker`). Both images are **built on the server** from the root `Dockerfile` (targets `app` and `nginx`); Node and Composer are not needed on the host.
 - Persistent data lives in named volumes: `mysql`, `storage`, `sessions`, `uploaded`, `jwt`.
 
@@ -24,7 +24,7 @@ Browser ─https─► Cloudflare (TLS, redirect to https) ─tunnel─► cloud
 
 On the server (done once, see `vps-setup.md`):
 
-- [ ] Docker with the Compose plugin; the `reverse-proxy` network; Traefik with the **file provider** (folder `infrastructure/dynamic`) and `extra_hosts: host.docker.internal`.
+- [ ] Docker with the Compose plugin; the `reverse-proxy` network; Traefik with the **Docker provider** (it reads labels from the Docker socket).
 - [ ] `cloudflared` running; a tunnel (here `vps`) pointing to `traefik:80`.
 - [ ] **Swap enabled.** The image build runs webpack; without swap a small VPS kills the build (exit 137).
 - [ ] Free disk space: `df -h /home` (the first build needs a few GB).
@@ -70,7 +70,7 @@ cd cms
 
 > Do **not** rename the compose project (`name: cms-admin-prod`) after the first start: Docker would create new, empty volumes and the database and uploads would appear to be lost.
 
-Every `docker compose` command for this project needs `-f docker-compose.prod.yaml --env-file .env.prod.local`: `-f` skips the dev compose files, `--env-file` feeds the `${...}` values. Run them from the project folder.
+Every `docker compose` command for this project on the server needs `-f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local` (the override is created in section 6): `-f` skips the dev compose files and adds the Traefik labels, `--env-file` feeds the `${...}` values. Run them from the project folder.
 
 ## 5. Configure `.env.prod.local`
 
@@ -90,7 +90,7 @@ nano .env.prod.local
 | Variable | Value on the VPS |
 |---|---|
 | `APP_IMAGE` / `APP_TAG` | leave `cms-admin` / `latest` |
-| `HTTP_PORT` | `172.17.0.1:8081`: publishes nginx on the docker0 gateway only, where Traefik reaches it. **Not `80`** (it collides with Traefik and bypasses ufw) |
+| `HTTP_PORT` | leave the dist value: the published port is removed by `docker-compose.traefik.yaml` (section 6), so it is ignored |
 | `RUN_MIGRATIONS` | `1`: doctrine migrations run when `php-fpm` starts |
 | `MYSQL_DATABASE` / `MYSQL_USER` | `cms_admin` / `cms_admin` |
 | `MYSQL_PASSWORD` / `MYSQL_ROOT_PASSWORD` | generated with `openssl rand -hex 24` (hex does not break the `DATABASE_URL`) |
@@ -109,46 +109,45 @@ Check that no `!ChangeMe!` placeholder is left:
 
 ```bash
 grep -n 'ChangeMe' .env.prod.local     # must print nothing
-grep '^HTTP_PORT' .env.prod.local      # HTTP_PORT=172.17.0.1:8081
-echo "$HTTP_PORT"                      # must be empty: a shell variable overrides the env file
 ```
 
-## 6. Open the port for Traefik
+## 6. Traefik override (server-only file)
 
-Traefik (a container) reaches nginx through the docker0 gateway. Check the address and allow the docker networks only:
+`docker-compose.prod.yaml` was written for a standalone server: it publishes nginx as `${HTTP_PORT}:80` and has no Traefik labels. The repo file is not edited for the VPS. A second compose file, `docker-compose.traefik.yaml`, lives only on the server, next to the project, and is **not** committed:
+
+- it removes the published port (`ports: !reset []`, needs Docker Compose 2.24.4 or newer);
+- it joins nginx to the shared `reverse-proxy` network;
+- it adds the Traefik labels (router `cms` with the rule from section 7, entry point `web`).
+
+The template is `vps-setup/docs/cms/docker-compose.traefik.yaml`. Copy it from your machine:
 
 ```bash
-ip -4 addr show docker0 | grep inet                           # 172.17.0.1/16; if different, use it in HTTP_PORT
-sudo ufw allow from 172.16.0.0/12 to any port 8081 proto tcp
+scp /home/vitaly/workspace/www/nastiksot-vps/vps-setup/docs/cms/docker-compose.traefik.yaml dad@100.91.57.78:/home/dad/workspace/www/cms/docker-compose.traefik.yaml
 ```
+
+Every compose command for this project on the server uses both files: `-f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local`. `bin/deploy.sh` and the `make prod-*` targets add the override on their own when the file exists. **Without it nginx is recreated with no labels, Traefik has no route for the host and every URL answers Traefik's `404 page not found`.**
+
+No ufw rule and no route file in `infrastructure/dynamic` are needed: Traefik reads the labels from the Docker socket.
 
 ## 7. Traefik route
 
-The route lives on the server, not in this repo. Create `/home/dad/workspace/infrastructure/dynamic/cms.yaml`:
+The route is the label `traefik.http.routers.cms.rule` in `docker-compose.traefik.yaml`:
 
-```yaml
-http:
-  routers:
-    cms:
-      rule: Host(`cms.lucked.me`) && (Path(`/`) || PathPrefix(`/admin`) || PathPrefix(`/api`) || PathPrefix(`/assets`) || PathPrefix(`/bundles`) || PathPrefix(`/uploaded`))
-      entryPoints: [web]
-      service: cms
-  services:
-    cms:
-      loadBalancer:
-        servers:
-          - url: "http://host.docker.internal:8081"
+```text
+Host(`cms.lucked.me`) && (Path(`/`) || PathPrefix(`/admin`) || PathPrefix(`/api`) || PathPrefix(`/assets`) || PathPrefix(`/bundles`) || PathPrefix(`/uploaded`))
 ```
 
-Traefik watches the folder, so no restart is needed. Check:
+Check that the labels are in the merged configuration and that no port is published:
 
 ```bash
-cd /home/dad/workspace/infrastructure && docker compose logs --tail 20 traefik     # no errors
+cd /home/dad/workspace/www/cms
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local config | grep traefik            # the labels
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local config | grep -c published     # 0
 ```
 
 Notes:
 
-- `Path(\`/\`)` makes the app answer `/` with a redirect to `/admin`. Remove it once the client website takes the root of the domain.
+- `Path(`/`)` makes the app answer `/` with a redirect to `/admin`. Remove it once the client website takes the root of the domain.
 - No `redirectscheme` middleware and no certresolver: Cloudflare does TLS and the https redirect.
 - Router and service names (`cms`) must be unique among all projects on the server.
 
@@ -156,19 +155,19 @@ Notes:
 
 ```bash
 cd /home/dad/workspace/www/cms
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local config > /dev/null && echo OK                                    # compose file is valid
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local config | grep -A8 '^  nginx:' | grep -A2 ports                   # 172.17.0.1:8081 -> 80, not 0.0.0.0
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local config > /dev/null && echo OK                                    # compose file is valid
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local config | grep -c published                                              # 0: no published ports
 
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local up -d --build                                                    # first build: 5–15 minutes (composer + webpack)
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local ps                                                               # php-fpm, nginx Up; mysql healthy
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local logs -f php-fpm                                                  # migrations ran; Ctrl+C
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local up -d --build                                                    # first build: 5–15 minutes (composer + webpack)
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local ps                                                               # php-fpm, nginx Up; mysql healthy
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local logs -f php-fpm                                                  # migrations ran; Ctrl+C
 ```
 
 On a small VPS lower the webpack heap if the build is killed or runs out of memory:
 
 ```bash
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local build --build-arg NODE_MAX_OLD_SPACE=1024
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local up -d
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local build --build-arg NODE_MAX_OLD_SPACE=1024
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local up -d
 ```
 
 ### 8.1 Generate the JWT keypair (once)
@@ -176,8 +175,8 @@ docker compose -f docker-compose.prod.yaml --env-file .env.prod.local up -d
 The key files are excluded from the image and live in the `jwt` volume. Without them `/api/sites/auth/login` returns 500.
 
 ```bash
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local exec php-fpm bin/console lexik:jwt:generate-keypair
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local exec php-fpm ls -l config/jwt                                    # private.pem, public.pem
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local exec php-fpm bin/console lexik:jwt:generate-keypair
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local exec php-fpm ls -l config/jwt                                    # private.pem, public.pem
 ```
 
 Run it **only once**. Running it again with `--overwrite` replaces the keys and invalidates all issued tokens.
@@ -187,8 +186,8 @@ Run it **only once**. Running it again with `--overwrite` replaces the keys and 
 Start it only if the project uses async messages:
 
 ```bash
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local --profile worker up -d
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local ps                                                               # messenger-worker Up
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local --profile worker up -d
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local ps                                                               # messenger-worker Up
 ```
 
 ## 9. Administrator and first data
@@ -196,7 +195,7 @@ docker compose -f docker-compose.prod.yaml --env-file .env.prod.local ps        
 Look for a command that creates a user:
 
 ```bash
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local exec php-fpm bin/console list | grep -i -E 'user|admin'
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local exec php-fpm bin/console list | grep -i -E 'user|admin'
 ```
 
 If there is none, either restore a dump from your machine:
@@ -206,10 +205,10 @@ If there is none, either restore a dump from your machine:
 scp cms-admin.sql.gz dad@<server>:/home/dad/workspace/backups/dump/
 # on the server
 gunzip -c /home/dad/workspace/backups/dump/cms-admin.sql.gz \
-  | docker compose -f docker-compose.prod.yaml --env-file .env.prod.local exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
+  | docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
 ```
 
-or insert the user manually: get the hash with `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local exec php-fpm bin/console security:hash-password`, then `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local exec mysql mysql -uroot -p cms_admin`.
+or insert the user manually: get the hash with `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local exec php-fpm bin/console security:hash-password`, then `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local exec mysql mysql -uroot -p cms_admin`.
 
 To copy existing uploaded files into the volume:
 
@@ -272,14 +271,14 @@ It is equivalent to these manual steps:
 
 ```bash
 git pull
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local up -d --build --remove-orphans
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local ps
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local logs --tail 50 php-fpm  # no errors
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local up -d --build --remove-orphans
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local ps
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local logs --tail 50 php-fpm  # no errors
 docker image prune -f
 ```
 
 - The script runs the backup script (section 12) before every update; `--no-backup` skips it.
-- A change of `.env.prod.local` needs only `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local up -d` (containers are recreated with the new environment).
+- A change of `.env.prod.local` needs only `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local up -d` (containers are recreated with the new environment).
 - If `composer.json`, `yarn.lock` or the frontend changed, `--build` rebuilds the affected layers; the unchanged ones come from the cache.
 
 Roll back a bad release:
@@ -302,7 +301,7 @@ Create `/home/dad/workspace/backups/backup-cms.sh`:
 set -euo pipefail
 cd /home/dad/workspace/www/cms
 STAMP=$(date +%F_%H%M)
-docker compose -p cms-admin-prod -f docker-compose.prod.yaml --env-file .env.prod.local exec -T mysql \
+docker compose -p cms-admin-prod -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local exec -T mysql \
   sh -c 'exec mysqldump --single-transaction --routines -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' \
   | gzip > /home/dad/workspace/backups/dump/cms-admin-$STAMP.sql.gz
 # uploaded files (volume cms-admin-prod_uploaded)
@@ -328,32 +327,32 @@ Restore the database:
 
 ```bash
 gunzip -c /home/dad/workspace/backups/dump/cms-admin-<stamp>.sql.gz \
-  | docker compose -f docker-compose.prod.yaml --env-file .env.prod.local exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
+  | docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
 ```
 
 ## 13. Stop and remove
 
-- Take the site offline only: delete the `cms` route in the tunnel, or `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local stop nginx`.
-- Stop everything, keep the data: `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local down`.
-- Full removal (**destroys the database and the uploads**; back up first): `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local down -v`, then `rm -rf /home/dad/workspace/www/cms`.
+- Take the site offline only: delete the `cms` route in the tunnel, or `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local stop nginx`.
+- Stop everything, keep the data: `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local down`.
+- Full removal (**destroys the database and the uploads**; back up first): `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local down -v`, then `rm -rf /home/dad/workspace/www/cms`.
 
 ## 14. Troubleshooting
 
-First look at `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local ps`, `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local logs --tail 100 php-fpm nginx` and, for application errors, `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local exec php-fpm tail -n 100 var/log/prod.log`.
+First look at `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local ps`, `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local logs --tail 100 php-fpm nginx` and, for application errors, `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local exec php-fpm tail -n 100 var/log/prod.log`.
 
 | Symptom | Cause / fix |
 |---|---|
-| `404 page not found` from Traefik on `/admin` or `/api` | `dynamic/cms.yaml` is missing or invalid (`docker compose logs traefik` in `infrastructure/`), or the host is not `cms.lucked.me` |
-| `404 page not found` from Traefik on `/` | the router rule lacks ``Path(`/`)``: copy the rule from section 7 |
-| Every `/admin/...` URL is a Symfony 404 | `APP_DOMAIN` in `.env.prod.local` differs from the public host (the default is `cms-admin.local`); fix it and run `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local up -d` |
+| `404 page not found` from Traefik on `/admin` or `/api` | `docker-compose.traefik.yaml` is missing on the server, or a compose command was run without `-f docker-compose.traefik.yaml` (nginx was recreated without labels): rerun `up -d` with both files (section 6); otherwise check `docker compose logs traefik` in `infrastructure/` or that the host is `cms.lucked.me` |
+| `404 page not found` from Traefik on `/` | the router rule lacks ``Path(`/`)``: copy the rule label from section 7 |
+| Every `/admin/...` URL is a Symfony 404 | `APP_DOMAIN` in `.env.prod.local` differs from the public host (the default is `cms-admin.local`); fix it and run `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local up -d` |
 | Admin page without CSS/JS, broken images | `/assets`, `/bundles` or `/uploaded` is missing from the router rule |
 | Uploaded files return 404 | the `uploaded` volume is not mounted in nginx, or the rule lacks `/uploaded` |
 | `/api/sites/auth/login` returns 500 ("Unable to create a signed JWT", key not readable) | the `jwt` volume is empty: generate the keypair (8.1); check `JWT_PASSPHRASE` |
-| `Bind for 0.0.0.0:80 failed: port is already allocated` | `HTTP_PORT` is still `80` (or a shell variable overrides it): set `HTTP_PORT=172.17.0.1:8081`, then `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local up -d` |
+| `Bind for 0.0.0.0:80 failed: port is already allocated` | the compose command was run without `-f docker-compose.traefik.yaml`, so nginx publishes `HTTP_PORT`: run it with both files |
 | `502` from Cloudflare | the tunnel route URL is not `http://traefik:80`, or the `cms` hostname is missing in the tunnel |
-| `502`/`504` from Traefik | nginx is not up, `HTTP_PORT` is not the docker0 address, or ufw blocks 8081 (section 6) |
+| `502`/`504` from Traefik | nginx is not up, or it is not in the `reverse-proxy` network (override missing, section 6) |
 | Links with `http://`, wrong client IP | `forwardedheaders.trustedips` is missing in Traefik |
-| Login redirects to a wrong host | `DEFAULT_URI` is not `https://cms.lucked.me/`; fix it and run `docker compose -f docker-compose.prod.yaml --env-file .env.prod.local up -d` |
+| Login redirects to a wrong host | `DEFAULT_URI` is not `https://cms.lucked.me/`; fix it and run `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local up -d` |
 | Browser CORS error from another site calling `/api` | add its origin to `CORS_ALLOW_ORIGIN` with `\|` in the regex |
 | Build killed (137) / `JavaScript heap out of memory` | enable swap; build with `--build-arg NODE_MAX_OLD_SPACE=1024` |
 | php-fpm restarts: `Failed opening ... preload.php` | `opcache.preload` points to a missing file: restore `config/preload.php` |
@@ -363,10 +362,10 @@ First look at `docker compose -f docker-compose.prod.yaml --env-file .env.prod.l
 
 ```bash
 cd /home/dad/workspace/www/cms
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local ps                                           # status
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local logs -f php-fpm                              # logs
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local exec php-fpm bin/console <command>           # Symfony console
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local exec php-fpm bin/console cache:clear         # clear cache
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local ps                                           # status
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local logs -f php-fpm                              # logs
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local exec php-fpm bin/console <command>           # Symfony console
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local exec php-fpm bin/console cache:clear         # clear cache
 bin/deploy.sh                                                                                                      # update (pull + build + restart)
-docker compose -f docker-compose.prod.yaml --env-file .env.prod.local restart php-fpm nginx                        # restart
+docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local restart php-fpm nginx                        # restart
 ```

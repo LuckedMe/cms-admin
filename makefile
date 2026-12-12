@@ -131,7 +131,8 @@ yarn-build: ## Build frontend assets for production
 
 ## --- Production (VPS) -------------------------------------------------------
 
-PROD     = docker compose -f docker-compose.prod.yaml --env-file .env.prod.local
+# docker-compose.traefik.yaml is a server-only override (Traefik labels, no published port); used when present
+PROD     = docker compose -f docker-compose.prod.yaml $(addprefix -f ,$(wildcard docker-compose.traefik.yaml)) --env-file .env.prod.local
 PROD_PHP = $(PROD) exec -T php-fpm php bin/console
 
 prod-deploy: ## [prod] Run bin/deploy.sh (git pull, build, restart, checks) - on the VPS
@@ -141,7 +142,7 @@ prod-build: ## [prod] Build production images
 	$(PROD) build
 
 prod-assets: ## [prod] Run only yarn install && yarn build (Dockerfile "assets" stage) to check the frontend build
-	DOCKER_BUILDKIT=1 docker build --target assets --progress=plain -t vacancy-grabber-prod-assets .
+	DOCKER_BUILDKIT=1 docker build --target assets --progress=plain -t cms-admin-prod-assets .
 
 prod-up: ## [prod] Build and (re)start the production stack
 	$(PROD) up -d --build --remove-orphans

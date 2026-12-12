@@ -30,6 +30,7 @@ set -Eeuo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 COMPOSE_FILE="docker-compose.prod.yaml"
+COMPOSE_OVERRIDE="docker-compose.traefik.yaml"
 ENV_FILE=".env.prod.local"
 REQUIRED_SERVICES=(php-fpm nginx mysql)
 
@@ -113,7 +114,11 @@ if [[ -n "${HTTP_PORT:-}" ]]; then
 fi
 
 compose() {
-    docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" "$@"
+    # docker-compose.traefik.yaml is a server-only override (not in the repo): it removes the published
+    # port and adds the Traefik labels. Without it nginx is recreated with no route and the site answers 404.
+    local files=(-f "$COMPOSE_FILE")
+    [[ -f "$COMPOSE_OVERRIDE" ]] && files+=(-f "$COMPOSE_OVERRIDE")
+    docker compose "${files[@]}" --env-file "$ENV_FILE" "$@"
 }
 
 PROFILE_ARGS=()
