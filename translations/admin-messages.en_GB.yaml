@@ -146,13 +146,13 @@ NAVIGATION_ENTITY:
 
 META:
     LABEL:
-        META_TITLE: 'Meta title'
-        META_KEYWORDS: 'Meta keywords'
-        META_DESCRIPTION: 'Meta description'
-        LOGO_TITLE: 'Logo title'
-        OG_TITLE: 'Og title'
-        OG_DESCRIPTION: 'Og description'
-        OG_IMAGE: 'Og image'
+        META_TITLE: 'Meta Title'
+        META_KEYWORDS: 'Meta Keywords'
+        META_DESCRIPTION: 'Meta Description'
+        LOGO_TITLE: 'Logo Title'
+        OG_TITLE: 'Og Title'
+        OG_DESCRIPTION: 'Og Description'
+        OG_IMAGE: 'Og Image'
     HELP:
         META_TITLE: ''
         META_KEYWORDS: ''

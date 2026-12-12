@@ -54,7 +54,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 - OpenAPI documentation (NelmioApiDoc) at `/api/doc` and `/admin/api/doc`.
 - On-the-fly image resizing and cropping (`/images/{type}/{crop}/{width}x{height}/{image}`, Intervention Image).
 - Asynchronous processing with Symfony Messenger (three priority queues plus a notification queue).
-- CMS embeds (banner, contact form, FAQ group, image gallery) that can be inserted into content.
+- CMS embeds (banner, contact us form `contact-us-form`, FAQ group, image gallery) that can be inserted into content; the Twig templates are in `templates/cms-embed/`, the classes in `src/Service/CmsEmbed/`.
 - Per-site actions in the admin: reset the API token and clear the cache of the public website.
 
 ## Tech stack
