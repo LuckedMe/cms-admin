@@ -110,7 +110,7 @@ abstract class AbstractPage extends AbstractEntity implements SluggableInterface
         $labels   = [];
         $labels[] = $this->getCreatedAt() === null ? 'New Entity' : null;
         // $labels[] = $this->getSite()?->getDomain();
-        $labels[] = $this->getTitle();
+        $labels[] = $this->getTitle() ?? $this->getSlug();
 
         return implode(' ', array_filter($labels));
     }

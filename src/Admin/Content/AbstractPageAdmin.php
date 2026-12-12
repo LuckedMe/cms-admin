@@ -123,6 +123,7 @@ class AbstractPageAdmin extends AbstractAdmin
                 'label'       => 'PAGE_ENTITY.LABEL.SLUG',
                 'attr'        => ['readonly' => $slugIsReadonly],
                 'constraints' => [
+                    new NotBlank(),
                     new Callback([$this, 'validateUniqueSlug']),
                 ],
             ],
@@ -132,10 +133,9 @@ class AbstractPageAdmin extends AbstractAdmin
             'title',
             TextType::class,
             [
-                'required'    => false,
-                'label'       => 'PAGE_ENTITY.LABEL.TITLE',
-                'help'        => 'PAGE_ENTITY.HELP.TITLE',
-                'constraints' => [new NotBlank()],
+                'required' => false,
+                'label'    => 'PAGE_ENTITY.LABEL.TITLE',
+                'help'     => 'PAGE_ENTITY.HELP.TITLE',
             ],
         );
 
