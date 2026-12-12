@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Service\CmsEmbed;
 
-use App\Contract\CmsEmbed\CmsEmbedInterface;
-
 class ContactUsFormCmsEmbed extends AbstractCmsEmbed
 {
     public const string ID    = 'contact-us-form';
