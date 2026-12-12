@@ -183,22 +183,22 @@ class AbstractPageAdmin extends AbstractAdmin
         );
 
         $form->add(
-            'metaKeywords',
-            TextType::class,
-            [
-                'required' => false,
-                'label'    => 'META.LABEL.META_KEYWORDS',
-                'help'     => 'META.HELP.META_KEYWORDS',
-            ],
-        );
-
-        $form->add(
             'metaDescription',
             TextType::class,
             [
                 'required' => false,
                 'label'    => 'META.LABEL.META_DESCRIPTION',
                 'help'     => 'META.HELP.META_DESCRIPTION',
+            ],
+        );
+
+        $form->add(
+            'metaKeywords',
+            TextType::class,
+            [
+                'required' => false,
+                'label'    => 'META.LABEL.META_KEYWORDS',
+                'help'     => 'META.HELP.META_KEYWORDS',
             ],
         );
 

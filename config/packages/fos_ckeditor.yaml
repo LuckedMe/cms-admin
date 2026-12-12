@@ -12,7 +12,8 @@ fos_ck_editor:
             filebrowserBrowseRoute: 'elfinder'
             filebrowserBrowseRouteType: 0
             contentsCss: 'assets/css/admin-editor.css'
-            extraAllowedContent: '*[*]{*}(*)'
+            allowedContent: true
+            # extraAllowedContent: '*[*]{*}(*)'
             autoParagraph: true
             # startupMode: 'source'
             # enterMode: CKEDITOR.ENTER_BR
@@ -27,7 +28,8 @@ fos_ck_editor:
             filebrowserBrowseRouteType: 0
             contentsCss: 'assets/css/admin-editor.css'
             extraPlugins: 'cms-embed' # 'youtube,iframe,image2'
-            extraAllowedContent: '*[*]{*}(*)'
+            allowedContent: true
+            # extraAllowedContent: '*[*]{*}(*)'
             autoParagraph: true
             startupMode: 'source'
             # enterMode: CKEDITOR.ENTER_BR
@@ -41,7 +43,8 @@ fos_ck_editor:
             filebrowserBrowseRoute: 'elfinder'
             filebrowserBrowseRouteType: 0
             contentsCss: 'assets/css/admin-editor.css'
-            extraAllowedContent: '*[*]{*}(*)'
+            allowedContent: true
+            # extraAllowedContent: '*[*]{*}(*)'
             disallowedContent: 'h1;h2;h3;h4;pre;address;div'
             autoParagraph: true
             # startupMode: 'source'
@@ -57,7 +60,8 @@ fos_ck_editor:
             filebrowserBrowseRouteType: 0
             contentsCss: 'assets/css/admin-editor.css'
             extraPlugins: 'email-template-site-contact'
-            extraAllowedContent: '*[*]{*}(*)'
+            allowedContent: true
+            # extraAllowedContent: '*[*]{*}(*)'
             autoParagraph: true
             versionCheck: false
 
