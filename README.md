@@ -258,7 +258,7 @@ Run a worker in dev (inside `make php-console`):
 bin/console messenger:consume queue_high_priority queue_standard_priority queue_low_priority queue_notification
 ```
 
-In production the `messenger-worker` service (compose profile `worker`) does the same.
+In production the `messenger-worker` service (compose profile `worker`) does the same; `bin/deploy.sh` starts and updates it on every deploy (`--no-worker` skips it).
 
 ## Deployment
 

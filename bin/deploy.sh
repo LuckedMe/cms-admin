@@ -7,7 +7,7 @@
 #   bin/deploy.sh --ref v1.2.0    # deploy a tag / branch / commit instead of the current branch head
 #   bin/deploy.sh --no-pull       # deploy the code already checked out
 #   bin/deploy.sh --no-prune      # keep dangling images
-#   bin/deploy.sh --worker        # also start the messenger-worker (profile "worker")
+#   bin/deploy.sh --no-worker     # do not start/update the messenger-worker (it is started by default)
 #   bin/deploy.sh --no-backup     # skip the database backup before the update
 #   bin/deploy.sh --remote        # deploy from your machine: runs this script on the server over ssh
 #   bin/deploy.sh --remote --host dad@other-host --dir /srv/cms
@@ -36,7 +36,7 @@ REQUIRED_SERVICES=(php-fpm nginx mysql)
 
 PULL=1
 PRUNE=1
-WORKER=0
+WORKER=1
 REF=""
 BACKUP_SCRIPT_SET="${BACKUP_SCRIPT+x}"
 APP_URL_SET="${APP_URL+x}"
@@ -61,7 +61,8 @@ while [[ $# -gt 0 ]]; do
         --ref)         [[ $# -ge 2 ]] || die "--ref needs a value"; REF="$2"; PASS_ARGS+=(--ref "$2"); shift ;;
         --no-pull)     PULL=0; PASS_ARGS+=(--no-pull) ;;
         --no-prune)    PRUNE=0; PASS_ARGS+=(--no-prune) ;;
-        --worker)      WORKER=1; PASS_ARGS+=(--worker) ;;
+        --worker)      WORKER=1 ;;   # default, accepted for compatibility
+        --no-worker)   WORKER=0; PASS_ARGS+=(--no-worker) ;;
         --no-backup)   BACKUP=0; PASS_ARGS+=(--no-backup) ;;
         --remote)      REMOTE=1 ;;
         --host)        [[ $# -ge 2 ]] || die "--host needs user@host"; DEPLOY_HOST="$2"; shift ;;

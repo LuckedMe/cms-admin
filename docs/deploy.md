@@ -181,9 +181,9 @@ docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-
 
 Run it **only once**. Running it again with `--overwrite` replaces the keys and invalidates all issued tokens.
 
-### 8.2 Queue worker (optional)
+### 8.2 Queue worker
 
-Start it only if the project uses async messages:
+`bin/deploy.sh` starts it on every deploy (`--no-worker` to skip). To start it by hand:
 
 ```bash
 docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local --profile worker up -d
@@ -265,7 +265,7 @@ Settings (environment variables, all optional):
 
 `BACKUP_SCRIPT` and `APP_URL` set on your machine are passed to the server with `--remote`.
 
-Options: `--no-backup` skips the pre-update backup, `--ref <tag|branch|commit>` deploys that revision (also used for a rollback), `--no-pull` deploys the code already checked out, `--worker` also starts the messenger worker, `--no-prune` keeps dangling images, `--help` prints the usage. The script refuses to run with a `!ChangeMe!` placeholder in `.env.prod.local`, with a shell `HTTP_PORT` set, or with local changes in the working tree, and exits non-zero if `php-fpm`, `nginx` or `mysql` is not running afterwards. Migrations run automatically (`RUN_MIGRATIONS=1`). `make prod-deploy` is a shortcut for `bin/deploy.sh`.
+Options: `--no-backup` skips the pre-update backup, `--ref <tag|branch|commit>` deploys that revision (also used for a rollback), `--no-pull` deploys the code already checked out, the messenger worker is started and updated on every deploy (`--no-worker` skips it), `--no-prune` keeps dangling images, `--help` prints the usage. The script refuses to run with a `!ChangeMe!` placeholder in `.env.prod.local`, with a shell `HTTP_PORT` set, or with local changes in the working tree, and exits non-zero if `php-fpm`, `nginx` or `mysql` is not running afterwards. Migrations run automatically (`RUN_MIGRATIONS=1`). `make prod-deploy` is a shortcut for `bin/deploy.sh`.
 
 It is equivalent to these manual steps:
 
