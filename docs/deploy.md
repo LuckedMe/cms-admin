@@ -10,13 +10,13 @@ Step-by-step guide to deploy, update, back up and roll back `cms-admin` (admin +
 
 ```
 Browser ─https─► Cloudflare (TLS, redirect to https) ─tunnel─► cloudflared ─http─► traefik:80
-      Host: cms.lucked.me, Path(/) or PathPrefix /admin /api /assets /bundles /uploaded
+      Host: cms.lucked.me, Path(/) or PathPrefix /admin /api /assets /bundles /images /uploaded
                                   ▼
                        nginx ─fastcgi─► php-fpm (+ messenger worker) ─► mysql
 ```
 
 - The VPS has no public IP. Cloudflare terminates TLS, so nginx in the stack listens on plain HTTP `:80`: no certificates and no http→https redirect in the project.
-- **One domain, split by path**: `/admin` (Sonata admin, elFinder), `/api` (site API with JWT), and the static prefixes `/assets`, `/bundles`, `/uploaded`. The app serves all of them itself; Traefik only forwards these paths to the stack (router labels in `docker-compose.traefik.yaml`, section 6).
+- **One domain, split by path**: `/admin` (Sonata admin, elFinder), `/api` (site API with JWT), and the static prefixes `/assets`, `/bundles`, `/uploaded`, plus `/images` (site, article and banner images, served by Symfony). The app serves all of them itself; Traefik only forwards these paths to the stack (router labels in `docker-compose.traefik.yaml`, section 6).
 - `docker-compose.prod.yaml` (project name `cms-admin-prod`) starts `php-fpm`, `nginx`, `mysql` and, optionally, `messenger-worker` (profile `worker`). Both images are **built on the server** from the root `Dockerfile` (targets `app` and `nginx`); Node and Composer are not needed on the host.
 - Persistent data lives in named volumes: `mysql`, `storage`, `sessions`, `uploaded`, `jwt`.
 
@@ -134,7 +134,7 @@ No ufw rule and no route file in `infrastructure/dynamic` are needed: Traefik re
 The route is the label `traefik.http.routers.cms.rule` in `docker-compose.traefik.yaml`:
 
 ```text
-Host(`cms.lucked.me`) && (Path(`/`) || PathPrefix(`/admin`) || PathPrefix(`/api`) || PathPrefix(`/assets`) || PathPrefix(`/bundles`) || PathPrefix(`/uploaded`))
+Host(`cms.lucked.me`) && (Path(`/`) || PathPrefix(`/admin`) || PathPrefix(`/api`) || PathPrefix(`/assets`) || PathPrefix(`/bundles`) || PathPrefix(`/images`) || PathPrefix(`/uploaded`))
 ```
 
 Check that the labels are in the merged configuration and that no port is published:
@@ -345,7 +345,7 @@ First look at `docker compose -f docker-compose.prod.yaml -f docker-compose.trae
 | `404 page not found` from Traefik on `/admin` or `/api` | `docker-compose.traefik.yaml` is missing on the server, or a compose command was run without `-f docker-compose.traefik.yaml` (nginx was recreated without labels): rerun `up -d` with both files (section 6); otherwise check `docker compose logs traefik` in `infrastructure/` or that the host is `cms.lucked.me` |
 | `404 page not found` from Traefik on `/` | the router rule lacks ``Path(`/`)``: copy the rule label from section 7 |
 | Every `/admin/...` URL is a Symfony 404 | `APP_DOMAIN` in `.env.prod.local` differs from the public host (the default is `cms-admin.local`); fix it and run `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local up -d` |
-| Admin page without CSS/JS, broken images | `/assets`, `/bundles` or `/uploaded` is missing from the router rule |
+| Admin page without CSS/JS, broken images or favicon | `/assets`, `/bundles`, `/images` or `/uploaded` is missing from the router rule |
 | Uploaded files return 404 | the `uploaded` volume is not mounted in nginx, or the rule lacks `/uploaded` |
 | `/api/sites/auth/login` returns 500 ("Unable to create a signed JWT", key not readable) | the `jwt` volume is empty: generate the keypair (8.1); check `JWT_PASSPHRASE` |
 | `Bind for 0.0.0.0:80 failed: port is already allocated` | the compose command was run without `-f docker-compose.traefik.yaml`, so nginx publishes `HTTP_PORT`: run it with both files |
