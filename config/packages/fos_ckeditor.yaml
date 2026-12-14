@@ -18,6 +18,7 @@ fos_ck_editor:
             autoParagraph: false
             # startupMode: 'source'
             # enterMode: CKEDITOR.ENTER_BR
+            extraPlugins: 'preserve-source' # keeps the source formatting across Source toggles
             versionCheck: false
         cms-config:
             toolbar: toolbar_cms
@@ -28,7 +29,7 @@ fos_ck_editor:
             filebrowserBrowseRoute: 'elfinder'
             filebrowserBrowseRouteType: 0
             contentsCss: 'assets/css/admin-editor.css'
-            extraPlugins: 'cms-embed' # 'youtube,iframe,image2'
+            extraPlugins: 'cms-embed,preserve-source' # 'youtube,iframe,image2'
             allowedContent: true
             # extraAllowedContent: '*[*]{*}(*)'
             # false: with true, Vue tags (<v-list> etc.) gain empty <p>&nbsp;</p> rows on every Source toggle
@@ -81,6 +82,9 @@ fos_ck_editor:
             filename: 'plugin.js'
         autocomplete:
             path: 'assets/ckeditor-plugins/autocomplete/'
+            filename: 'plugin.js'
+        preserve-source:
+            path: 'assets/ckeditor-plugins/preserve-source/'
             filename: 'plugin.js'
         textwatcher:
             path: 'assets/ckeditor-plugins/textwatcher/'
