@@ -1,0 +1,10 @@
+POST https://cms-admin.local/api/sites/auth/refresh-token
+Accept: application/json
+Accept-Language: en_GB
+Content-Type: application/json
+X-Site-Id: {{site.id}}
+X-Site-Token: {{site.token}}
+
+{
+    "refresh_token": "paste the refresh_token returned by auth.login.post.http"
+}

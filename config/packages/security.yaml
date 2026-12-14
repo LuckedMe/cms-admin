@@ -101,7 +101,8 @@ security:
             jwt: ~
             refresh_jwt:
                 check_path: api.site.auth.refresh_token
-                provider: api_site_token_user_provider
+                # the User entity, as on login: the new JWT is built from it
+                provider: regular_user_provider
 
         admin:
             pattern: ^/admin

@@ -174,7 +174,7 @@ Production-only variables (`APP_IMAGE`, `APP_TAG`, `HTTP_PORT`, `RUN_MIGRATIONS`
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/api/sites/auth/login` | Obtain a token |
-| POST | `/sites/auth/refresh-token` | Refresh a token (path as declared in `AuthController`, without the `/api` prefix) |
+| POST | `/api/sites/auth/refresh-token` | Refresh a token (same `X-Site-Id` / `X-Site-Token` headers as login) |
 | GET | `/api/sites/{id}` | Site details |
 | GET | `/api/sites/{id}/pages` | Page collection |
 | GET | `/api/sites/{id}/pages/{slug}` | Page details |

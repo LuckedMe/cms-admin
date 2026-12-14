@@ -52,7 +52,7 @@ class AuthController extends AbstractController
     }
 
     #[Route(
-        path: '/sites/auth/refresh-token',
+        path: '/api/sites/auth/refresh-token',
         name: 'api.site.auth.refresh_token',
         options: ['expose' => true],
         methods: ['POST']
