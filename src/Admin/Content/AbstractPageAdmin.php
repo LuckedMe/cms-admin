@@ -84,6 +84,12 @@ class AbstractPageAdmin extends AbstractAdmin
     {
         $this->configureListFieldText(
             $list,
+            'slug',
+            'PAGE_ENTITY.LABEL.SLUG'
+        );
+
+        $this->configureListFieldText(
+            $list,
             'title',
             'PAGE_ENTITY.LABEL.TITLE',
             ['identifier' => true, 'route' => ['name' => 'edit']],
@@ -152,17 +158,17 @@ class AbstractPageAdmin extends AbstractAdmin
             ],
         );
 
-        $form->add(
-            'sources',
-            CKEditorType::class,
-            [
-                'required'    => false,
-                'label'       => 'PAGE_ENTITY.LABEL.SOURCE',
-                'help'        => 'PAGE_ENTITY.HELP.SOURCE',
-                'config_name' => self::CK_EDITOR_BASE_CONFIG,
-                'trim'        => true,
-            ],
-        );
+        //        $form->add(
+        //            'sources',
+        //            CKEditorType::class,
+        //            [
+        //                'required'    => false,
+        //                'label'       => 'PAGE_ENTITY.LABEL.SOURCE',
+        //                'help'        => 'PAGE_ENTITY.HELP.SOURCE',
+        //                'config_name' => self::CK_EDITOR_BASE_CONFIG,
+        //                'trim'        => true,
+        //            ],
+        //        );
 
         $form->end();
     }

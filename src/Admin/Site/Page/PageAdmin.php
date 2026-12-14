@@ -37,9 +37,15 @@ class PageAdmin extends AbstractPageAdmin
     {
         $this->configureListFieldText(
             $list,
+            'slug',
+            'PAGE_ENTITY.LABEL.SLUG',
+            ['identifier' => true, 'route' => ['name' => 'edit']],
+        );
+
+        $this->configureListFieldText(
+            $list,
             'title',
             'PAGE_ENTITY.LABEL.TITLE',
-            ['identifier' => true, 'route' => ['name' => 'edit']],
         );
 
         $this->configureListFieldActive(

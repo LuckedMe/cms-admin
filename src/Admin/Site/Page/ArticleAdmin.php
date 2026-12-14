@@ -54,11 +54,18 @@ class ArticleAdmin extends AbstractPageAdmin
                 ],
             ],
         );
+
+        $this->configureListFieldText(
+            $list,
+            'slug',
+            'PAGE_ENTITY.LABEL.SLUG',
+            ['identifier' => true, 'route' => ['name' => 'edit']],
+        );
+
         $this->configureListFieldText(
             $list,
             'title',
             'PAGE_ENTITY.LABEL.TITLE',
-            ['identifier' => true, 'route' => ['name' => 'edit']],
         );
 
         $this->configureListFieldHtml(
@@ -163,17 +170,17 @@ class ArticleAdmin extends AbstractPageAdmin
             ],
         );
 
-        $form->add(
-            'sources',
-            CKEditorType::class,
-            [
-                'required'    => false,
-                'label'       => 'PAGE_ENTITY.LABEL.SOURCE',
-                'help'        => 'PAGE_ENTITY.HELP.SOURCE',
-                'config_name' => self::CK_EDITOR_BASE_CONFIG,
-                'trim'        => true,
-            ],
-        );
+        //        $form->add(
+        //            'sources',
+        //            CKEditorType::class,
+        //            [
+        //                'required'    => false,
+        //                'label'       => 'PAGE_ENTITY.LABEL.SOURCE',
+        //                'help'        => 'PAGE_ENTITY.HELP.SOURCE',
+        //                'config_name' => self::CK_EDITOR_BASE_CONFIG,
+        //                'trim'        => true,
+        //            ],
+        //        );
 
         $form->end();
     }
