@@ -1,1 +1,9 @@
-<auth-register-form></auth-register-form>
+<auth-register-form
+    {%- block params -%}
+        {% if params is defined %}
+            {% for param in params %}
+                {{ ' data-%s=%s '|format(param.paramId, param.paramValue) }}
+            {% endfor %}
+        {% endif %}
+    {%- endblock -%}
+></auth-register-form>
