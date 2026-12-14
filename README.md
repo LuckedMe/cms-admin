@@ -294,6 +294,7 @@ Problems documented for the production build and start (webpack out of memory, m
 ## Documentation index
 
 - [docs/deploy.md](./docs/deploy.md): deploy, update, back up and roll back on the VPS.
+- [docs/download-live-dump.md](./docs/download-live-dump.md): download the live database and load it locally (`bin/download-live-dump.sh`).
 - [docs/main-dockerfile-fix.md](./docs/main-dockerfile-fix.md): why the production Dockerfile and compose file look the way they do; the project notes read by the global `fix-dockerfile` skill.
 - [docs/AGENTS.md](./docs/AGENTS.md): conventions for AI coding agents working on the project.
 - [docs/CLAUDE.md](./docs/CLAUDE.md): Claude Code notes; imports `AGENTS.md`.
