@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\CmsEmbed;
 
-class GalleryImageCmsEmbed extends AbstractCmsEmbed
+class GalleryImage extends AbstractCmsEmbed
 {
     public const string ID    = 'gallery-images';
     public const string LABEL = 'Gallery Images';

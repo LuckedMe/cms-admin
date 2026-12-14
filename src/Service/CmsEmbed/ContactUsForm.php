@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\CmsEmbed;
 
-class ContactUsFormCmsEmbed extends AbstractCmsEmbed
+class ContactUsForm extends AbstractCmsEmbed
 {
     public const string ID    = 'contact-us-form';
     public const string LABEL = 'Contact Us Form';

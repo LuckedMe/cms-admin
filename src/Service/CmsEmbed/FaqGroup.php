@@ -13,7 +13,7 @@ use function array_multisort;
 use const SORT_ASC;
 use const SORT_STRING;
 
-class FaqGroupCmsEmbed extends AbstractCmsEmbed
+class FaqGroup extends AbstractCmsEmbed
 {
     public const string ID    = 'faq-group';
     public const string LABEL = 'FAQs';

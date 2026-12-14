@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\CmsEmbed;
 
-class ExampleAdvancedCmsEmbed extends AbstractCmsEmbed
+class ExampleAdvanced extends AbstractCmsEmbed
 {
     public const string ID    = 'example-advanced';
     public const string LABEL = 'Example Advanced CmsEmbed';

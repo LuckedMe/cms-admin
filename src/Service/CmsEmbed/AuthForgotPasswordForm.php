@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Service\CmsEmbed;
 
-class AuthLoginFormCmsEmbed extends AbstractCmsEmbed
+class AuthForgotPasswordForm extends AbstractCmsEmbed
 {
-    public const string ID    = 'auth-login-form';
-    public const string LABEL = 'Auth Login Form';
-    public const string HELP  = 'Auth Login Form  Embed Content';
+
+    public const string ID    = 'auth-forgot-password-form';
+    public const string LABEL = 'Auth Forgot Password Form';
+    public const string HELP  = 'Auth Forgot Password Form Embed Content';
     public const bool ACTIVE  = true;
 
     public function render(array $params = []): ?string
