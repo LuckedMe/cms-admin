@@ -6,7 +6,6 @@ namespace App\Service\CmsEmbed;
 
 class AuthResetPasswordForm extends AbstractCmsEmbed
 {
-
     public const string ID    = 'auth-reset-password-form';
     public const string LABEL = 'Auth Reset Password Form';
     public const string HELP  = 'Auth Reset Password Form Embed Content';

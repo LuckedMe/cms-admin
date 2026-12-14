@@ -6,7 +6,6 @@ namespace App\Service\CmsEmbed;
 
 class AuthForgotPasswordForm extends AbstractCmsEmbed
 {
-
     public const string ID    = 'auth-forgot-password-form';
     public const string LABEL = 'Auth Forgot Password Form';
     public const string HELP  = 'Auth Forgot Password Form Embed Content';
