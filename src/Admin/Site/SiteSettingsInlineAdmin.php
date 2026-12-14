@@ -62,7 +62,7 @@ class SiteSettingsInlineAdmin extends AbstractAdmin
                 'download_uri'                => $this->getFaviconUrl($faviconImage) ?: false,
                 'translation_domain'          => $this->getTranslationDomain(),
                 'constraints'                 => [],
-                'attr'                        => ['width' => '64px', 'height' => '64px', 'no-download' => true],
+                'attr'                        => ['width' => '16px', 'height' => '16px', 'no-download' => true],
             ],
         );
 
