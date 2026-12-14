@@ -17,6 +17,7 @@ use App\Entity\Traits\SeoAwareEntityTrait;
 use App\Entity\Traits\SitemapEntityTrait;
 use App\Entity\Traits\SluggableEntityTrait;
 use App\Entity\Traits\SourcesEntityTrait;
+use App\Entity\Traits\SubTitleEntityTrait;
 use App\Entity\Traits\TitleEntityTrait;
 use App\Repository\Page\AbstractPageRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -43,6 +44,7 @@ abstract class AbstractPage extends AbstractEntity implements SluggableInterface
 {
     use ActiveEntityTrait;
     use TitleEntityTrait;
+    use SubTitleEntityTrait;
     use ContentEntityTrait;
     use SluggableEntityTrait;
     use SeoAwareEntityTrait;
@@ -60,6 +62,10 @@ abstract class AbstractPage extends AbstractEntity implements SluggableInterface
     #[Gedmo\Translatable]
     #[ORM\Column(name: 'title', type: Types::STRING, length: 255, nullable: true)]
     private ?string $title = null;
+
+    #[Gedmo\Translatable]
+    #[ORM\Column(name: 'sub_title', type: Types::STRING, length: 255, nullable: true)]
+    private ?string $subTitle = null;
 
     #[Gedmo\Translatable]
     #[ORM\Column(name: 'content', type: Types::TEXT, length: 65535, nullable: true)]

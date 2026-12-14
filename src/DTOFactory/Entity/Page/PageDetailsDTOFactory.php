@@ -29,6 +29,7 @@ readonly class PageDetailsDTOFactory
             type: PageType::Page,
             isHomepage: $page->isHomepage(),
             title: $page->getTitle(),
+            subTitle: $page->getSubTitle(),
             content: $content ? trim($content) : null,
             relatedArticlesTitle: $context[self::CONTEXT_RELATED_ARTICLES_TITLE] ?? null,
             relatedArticles: $context[self::CONTEXT_RELATED_ARTICLES_ITEMS] ?? [],

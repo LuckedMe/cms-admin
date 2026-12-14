@@ -28,6 +28,7 @@ readonly class ArticleInfoDTOFactory
             slug: $article->getSlug(),
             type: PageType::Article,
             title: $article->getTitle(),
+            subTitle: $article->getSubTitle(),
             imageAlt: $article->getImageAlt(),
             image: $this->articleDetailsDTOFactory->getDesktopImage($article),
             description: $article->getDescription(),

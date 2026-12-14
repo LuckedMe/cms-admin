@@ -28,6 +28,7 @@ class ArticleAdmin extends AbstractPageAdmin
     {
         $this->configureFilterFieldText($filter, 'slug', 'PAGE_ENTITY.LABEL.SLUG');
         $this->configureFilterFieldTranslation($filter, 'title', 'PAGE_ENTITY.LABEL.TITLE');
+        $this->configureFilterFieldTranslation($filter, 'subTitle', 'PAGE_ENTITY.LABEL.SUB_TITLE');
         $this->configureFilterFieldTranslation($filter, 'imageAlt', 'ARTICLE_ENTITY.LABEL.IMAGE_ALT');
         $this->configureFilterFieldTranslation($filter, 'content', 'PAGE_ENTITY.LABEL.CONTENT');
         $this->configureFilterFieldTranslation($filter, 'description', 'PAGE_ENTITY.LABEL.DESCRIPTION');
@@ -112,6 +113,16 @@ class ArticleAdmin extends AbstractPageAdmin
                 'label'       => 'PAGE_ENTITY.LABEL.TITLE',
                 'help'        => 'PAGE_ENTITY.HELP.TITLE',
                 'constraints' => [new NotBlank()],
+            ],
+        );
+
+        $form->add(
+            'subTitle',
+            TextType::class,
+            [
+                'required' => false,
+                'label'    => 'PAGE_ENTITY.LABEL.SUB_TITLE',
+                'help'     => 'PAGE_ENTITY.HELP.SUB_TITLE',
             ],
         );
 

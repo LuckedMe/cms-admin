@@ -174,6 +174,7 @@ PAGE_ENTITY:
     LABEL:
         TRANSLATIONS: 'Translations'
         TITLE: 'Title'
+        SUB_TITLE: 'Sub Title'
         SLUG: 'Slug'
         DESCRIPTION: 'Short Description'
         CONTENT: 'Content'
@@ -189,6 +190,7 @@ PAGE_ENTITY:
         RELATED_ARTICLES: 'Articles'
     HELP:
         TITLE: ''
+        SUB_TITLE: ''
         DESCRIPTION: ''
         CONTENT: ''
         CODE_BLOCK: 'Code will be inserted "as is" at the bottom of the page. Useful for custom JavaScript trackers.'

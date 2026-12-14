@@ -34,6 +34,9 @@ readonly class PageDetailsDTO
         public ?string $title,
 
         #[Groups(['page_details'])]
+        public ?string $subTitle,
+
+        #[Groups(['page_details'])]
         public ?string $content,
 
         #[Groups(['page_details'])]

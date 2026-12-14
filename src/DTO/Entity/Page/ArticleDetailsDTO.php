@@ -30,6 +30,9 @@ readonly class ArticleDetailsDTO
         public ?string $title,
 
         #[Groups(['article_details'])]
+        public ?string $subTitle,
+
+        #[Groups(['article_details'])]
         public ?string $imageAlt,
 
         #[Groups(['article_details'])]

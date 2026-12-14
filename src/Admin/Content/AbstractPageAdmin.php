@@ -73,6 +73,7 @@ class AbstractPageAdmin extends AbstractAdmin
     {
         $this->configureFilterFieldText($filter, 'slug', 'PAGE_ENTITY.LABEL.SLUG');
         $this->configureFilterFieldTranslation($filter, 'title', 'PAGE_ENTITY.LABEL.TITLE');
+        $this->configureFilterFieldTranslation($filter, 'subTitle', 'PAGE_ENTITY.LABEL.SUB_TITLE');
         $this->configureFilterFieldTranslation($filter, 'content', 'PAGE_ENTITY.LABEL.CONTENT');
 
         $this->configureFilterFieldActive($filter);
@@ -142,6 +143,16 @@ class AbstractPageAdmin extends AbstractAdmin
                 'required' => false,
                 'label'    => 'PAGE_ENTITY.LABEL.TITLE',
                 'help'     => 'PAGE_ENTITY.HELP.TITLE',
+            ],
+        );
+
+        $form->add(
+            'subTitle',
+            TextType::class,
+            [
+                'required' => false,
+                'label'    => 'PAGE_ENTITY.LABEL.SUB_TITLE',
+                'help'     => 'PAGE_ENTITY.HELP.SUB_TITLE',
             ],
         );
 

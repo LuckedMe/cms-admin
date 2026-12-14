@@ -26,6 +26,7 @@ readonly class PageInfoDTOFactory
             type: PageType::Page,
             isHomepage: $page->isHomepage(),
             title: $page->getTitle(),
+            subTitle: $page->getSubTitle(),
             content: $content ? trim($content) : null,
             sources: $page->getSources(),
         );
