@@ -21,7 +21,9 @@ readonly class PageDetailsDTOFactory
 
     public function fromEntity(Page $page, array $context = []): PageDetailsDTO
     {
-        $content = $page->getContent() ? $this->cmsEmbedRenderer->render($page->getContent()) : null;
+        $description = $page->getDescription() ? $this->cmsEmbedRenderer->render($page->getDescription()) : null;
+        $content     = $page->getContent() ? $this->cmsEmbedRenderer->render($page->getContent()) : null;
+        $subContent  = $page->getSubContent() ? $this->cmsEmbedRenderer->render($page->getSubContent()) : null;
 
         return new PageDetailsDTO(
             id: $page->getId(),
@@ -30,10 +32,11 @@ readonly class PageDetailsDTOFactory
             isHomepage: $page->isHomepage(),
             title: $page->getTitle(),
             subTitle: $page->getSubTitle(),
+            description: $description ? trim($description) : null,
             content: $content ? trim($content) : null,
+            subContent: $subContent ? trim($subContent) : null,
             relatedArticlesTitle: $context[self::CONTEXT_RELATED_ARTICLES_TITLE] ?? null,
             relatedArticles: $context[self::CONTEXT_RELATED_ARTICLES_ITEMS] ?? [],
-            sources: $page->getSources(),
             redirect: $page->getRedirect(),
             codeBlock: $page->getCodeBlock(),
             metaTitle: $page->getMetaTitle(),

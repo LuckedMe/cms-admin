@@ -37,7 +37,13 @@ readonly class PageDetailsDTO
         public ?string $subTitle,
 
         #[Groups(['page_details'])]
+        public ?string $description,
+
+        #[Groups(['page_details'])]
         public ?string $content,
+
+        #[Groups(['page_details'])]
+        public ?string $subContent,
 
         #[Groups(['page_details'])]
         public ?string $relatedArticlesTitle,
@@ -53,9 +59,6 @@ readonly class PageDetailsDTO
          * @var ArticleInfoDTO[]
          */
         public ?array $relatedArticles = [],
-
-        #[Groups(['page_details'])]
-        public ?string $sources,
 
         #[Groups(['page_details'])]
         public ?string $redirect,

@@ -45,7 +45,7 @@ readonly class ArticleDetailsDTO
         public ?string $content,
 
         #[Groups(['article_details'])]
-        public ?string $sources,
+        public ?string $subContent,
 
         #[Groups(['article_details'])]
         public ?string $redirect,

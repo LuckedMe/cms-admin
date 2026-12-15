@@ -74,7 +74,9 @@ class AbstractPageAdmin extends AbstractAdmin
         $this->configureFilterFieldText($filter, 'slug', 'PAGE_ENTITY.LABEL.SLUG');
         $this->configureFilterFieldTranslation($filter, 'title', 'PAGE_ENTITY.LABEL.TITLE');
         $this->configureFilterFieldTranslation($filter, 'subTitle', 'PAGE_ENTITY.LABEL.SUB_TITLE');
+        $this->configureFilterFieldTranslation($filter, 'description', 'PAGE_ENTITY.LABEL.DESCRIPTION');
         $this->configureFilterFieldTranslation($filter, 'content', 'PAGE_ENTITY.LABEL.CONTENT');
+        $this->configureFilterFieldTranslation($filter, 'subContent', 'PAGE_ENTITY.LABEL.SUB_CONTENT');
 
         $this->configureFilterFieldActive($filter);
         $this->configureFilterFieldCreatedAtDateRange($filter);
@@ -157,6 +159,19 @@ class AbstractPageAdmin extends AbstractAdmin
         );
 
         $form->add(
+            'description',
+            CKEditorType::class,
+            [
+                'required'    => false,
+                'label'       => 'PAGE_ENTITY.LABEL.DESCRIPTION',
+                'help'        => 'PAGE_ENTITY.HELP.DESCRIPTION',
+                'config_name' => self::CK_EDITOR_CMS_CONFIG,
+                'trim'        => true,
+                'config'      => ['height' => self::CK_EDITOR_CMS_HEIGHT],
+            ],
+        );
+
+        $form->add(
             'content',
             CKEditorType::class,
             [
@@ -165,21 +180,22 @@ class AbstractPageAdmin extends AbstractAdmin
                 'help'        => 'PAGE_ENTITY.HELP.CONTENT',
                 'config_name' => self::CK_EDITOR_CMS_CONFIG,
                 'trim'        => true,
-                'config'      => [],
+                'config'      => ['height' => self::CK_EDITOR_CMS_HEIGHT],
             ],
         );
 
-        //        $form->add(
-        //            'sources',
-        //            CKEditorType::class,
-        //            [
-        //                'required'    => false,
-        //                'label'       => 'PAGE_ENTITY.LABEL.SOURCE',
-        //                'help'        => 'PAGE_ENTITY.HELP.SOURCE',
-        //                'config_name' => self::CK_EDITOR_BASE_CONFIG,
-        //                'trim'        => true,
-        //            ],
-        //        );
+        $form->add(
+            'subContent',
+            CKEditorType::class,
+            [
+                'required'    => false,
+                'label'       => 'PAGE_ENTITY.LABEL.SUB_CONTENT',
+                'help'        => 'PAGE_ENTITY.HELP.SUB_CONTENT',
+                'config_name' => self::CK_EDITOR_CMS_CONFIG,
+                'trim'        => true,
+                'config'      => ['height' => self::CK_EDITOR_CMS_HEIGHT],
+            ],
+        );
 
         $form->end();
     }
@@ -187,7 +203,7 @@ class AbstractPageAdmin extends AbstractAdmin
     protected function configureFormSectionSeo(FormMapper $form): void
     {
         $title = $this->transLocaleTitle('PAGE_ENTITY.SECTION.SEO');
-        $form->with($title, ['label' => $title]);
+        $form->with($title, ['label' => $title, 'class' => 'col-md-3']);
 
         $form->add(
             'metaTitle',
@@ -331,7 +347,7 @@ class AbstractPageAdmin extends AbstractAdmin
     protected function configureFormSectionCodeBlock(FormMapper $form): void
     {
         $title = $this->transLocaleTitle('PAGE_ENTITY.SECTION.CODE_BLOCK');
-        $form->with($title, ['label' => $title]);
+        $form->with($title, ['label' => $title, 'class' => 'col-md-9']);
 
         $this->configureFormFieldTextarea(
             $form,

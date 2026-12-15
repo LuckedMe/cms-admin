@@ -21,7 +21,9 @@ readonly class ArticleInfoDTOFactory
 
     public function fromEntity(Article $article): ArticleInfoDTO
     {
-        $content = $article->getContent() ? $this->cmsEmbedRenderer->render($article->getContent()) : null;
+        $description = $article->getDescription() ? $this->cmsEmbedRenderer->render($article->getDescription()) : null;
+        $content     = $article->getContent() ? $this->cmsEmbedRenderer->render($article->getContent()) : null;
+        $subContent  = $article->getSubContent() ? $this->cmsEmbedRenderer->render($article->getSubContent()) : null;
 
         return new ArticleInfoDTO(
             id: $article->getId(),
@@ -31,9 +33,9 @@ readonly class ArticleInfoDTOFactory
             subTitle: $article->getSubTitle(),
             imageAlt: $article->getImageAlt(),
             image: $this->articleDetailsDTOFactory->getDesktopImage($article),
-            description: $article->getDescription(),
+            description: $description ? trim($description) : null,
             content: $content ? trim($content) : null,
-            sources: $article->getSources(),
+            subContent: $subContent ? trim($subContent) : null,
         );
     }
 }

@@ -18,7 +18,9 @@ readonly class PageInfoDTOFactory
 
     public function fromEntity(Page $page): PageInfoDTO
     {
-        $content = $page->getContent() ? $this->cmsEmbedRenderer->render($page->getContent()) : null;
+        $description = $page->getDescription() ? $this->cmsEmbedRenderer->render($page->getDescription()) : null;
+        $content     = $page->getContent() ? $this->cmsEmbedRenderer->render($page->getContent()) : null;
+        $subContent  = $page->getSubContent() ? $this->cmsEmbedRenderer->render($page->getSubContent()) : null;
 
         return new PageInfoDTO(
             id: $page->getId(),
@@ -27,8 +29,9 @@ readonly class PageInfoDTOFactory
             isHomepage: $page->isHomepage(),
             title: $page->getTitle(),
             subTitle: $page->getSubTitle(),
+            description: $description ? trim($description) : null,
             content: $content ? trim($content) : null,
-            sources: $page->getSources(),
+            subContent: $subContent ? trim($subContent) : null,
         );
     }
 }

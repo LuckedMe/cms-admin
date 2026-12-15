@@ -36,10 +36,13 @@ readonly class PageInfoDTO
         public ?string $subTitle,
 
         #[Groups(['page_collection', 'page_info'])]
+        public ?string $description,
+
+        #[Groups(['page_collection', 'page_info'])]
         public ?string $content,
 
         #[Groups(['page_collection', 'page_info'])]
-        public ?string $sources,
+        public ?string $subContent,
     ) {
     }
 }

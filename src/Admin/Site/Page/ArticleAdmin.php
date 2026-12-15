@@ -30,8 +30,9 @@ class ArticleAdmin extends AbstractPageAdmin
         $this->configureFilterFieldTranslation($filter, 'title', 'PAGE_ENTITY.LABEL.TITLE');
         $this->configureFilterFieldTranslation($filter, 'subTitle', 'PAGE_ENTITY.LABEL.SUB_TITLE');
         $this->configureFilterFieldTranslation($filter, 'imageAlt', 'ARTICLE_ENTITY.LABEL.IMAGE_ALT');
-        $this->configureFilterFieldTranslation($filter, 'content', 'PAGE_ENTITY.LABEL.CONTENT');
         $this->configureFilterFieldTranslation($filter, 'description', 'PAGE_ENTITY.LABEL.DESCRIPTION');
+        $this->configureFilterFieldTranslation($filter, 'content', 'PAGE_ENTITY.LABEL.CONTENT');
+        $this->configureFilterFieldTranslation($filter, 'subContent', 'PAGE_ENTITY.LABEL.SUB_CONTENT');
 
         $this->configureFilterFieldActive($filter);
         $this->configureFilterFieldCreatedAtDateRange($filter);
@@ -100,6 +101,7 @@ class ArticleAdmin extends AbstractPageAdmin
                 'label'       => 'PAGE_ENTITY.LABEL.SLUG',
                 'attr'        => ['readonly' => $slugIsReadonly],
                 'constraints' => [
+                    new NotBlank(),
                     new Callback([$this, 'validateUniqueSlug']),
                 ],
             ],
@@ -109,10 +111,9 @@ class ArticleAdmin extends AbstractPageAdmin
             'title',
             TextType::class,
             [
-                'required'    => false,
-                'label'       => 'PAGE_ENTITY.LABEL.TITLE',
-                'help'        => 'PAGE_ENTITY.HELP.TITLE',
-                'constraints' => [new NotBlank()],
+                'required' => false,
+                'label'    => 'PAGE_ENTITY.LABEL.TITLE',
+                'help'     => 'PAGE_ENTITY.HELP.TITLE',
             ],
         );
 
@@ -160,11 +161,11 @@ class ArticleAdmin extends AbstractPageAdmin
             CKEditorType::class,
             [
                 'required'    => false,
-                'label'       => 'ARTICLE_ENTITY.LABEL.DESCRIPTION',
-                'help'        => 'ARTICLE_ENTITY.HELP.DESCRIPTION',
-                'config_name' => self::CK_EDITOR_BASE_CONFIG,
+                'label'       => 'PAGE_ENTITY.LABEL.DESCRIPTION',
+                'help'        => 'PAGE_ENTITY.HELP.DESCRIPTION',
+                'config_name' => self::CK_EDITOR_CMS_CONFIG,
                 'trim'        => true,
-                'config'      => ['height' => 150],
+                'config'      => ['height' => self::CK_EDITOR_CMS_HEIGHT],
             ],
         );
 
@@ -177,21 +178,22 @@ class ArticleAdmin extends AbstractPageAdmin
                 'help'        => 'PAGE_ENTITY.HELP.CONTENT',
                 'config_name' => self::CK_EDITOR_CMS_CONFIG,
                 'trim'        => true,
-                'config'      => [],
+                'config'      => ['height' => self::CK_EDITOR_CMS_HEIGHT],
             ],
         );
 
-        //        $form->add(
-        //            'sources',
-        //            CKEditorType::class,
-        //            [
-        //                'required'    => false,
-        //                'label'       => 'PAGE_ENTITY.LABEL.SOURCE',
-        //                'help'        => 'PAGE_ENTITY.HELP.SOURCE',
-        //                'config_name' => self::CK_EDITOR_BASE_CONFIG,
-        //                'trim'        => true,
-        //            ],
-        //        );
+        $form->add(
+            'subContent',
+            CKEditorType::class,
+            [
+                'required'    => false,
+                'label'       => 'PAGE_ENTITY.LABEL.SUB_CONTENT',
+                'help'        => 'PAGE_ENTITY.HELP.SUB_CONTENT',
+                'config_name' => self::CK_EDITOR_CMS_CONFIG,
+                'trim'        => true,
+                'config'      => ['height' => self::CK_EDITOR_CMS_HEIGHT],
+            ],
+        );
 
         $form->end();
     }

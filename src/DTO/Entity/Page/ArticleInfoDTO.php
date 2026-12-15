@@ -45,7 +45,7 @@ readonly class ArticleInfoDTO
         public ?string $content,
 
         #[Groups(['article_collection', 'article_info'])]
-        public ?string $sources,
+        public ?string $subContent,
     ) {
     }
 }

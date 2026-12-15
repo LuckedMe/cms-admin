@@ -12,11 +12,12 @@ use App\Entity\Site\Site;
 use App\Entity\Traits\ActiveEntityTrait;
 use App\Entity\Traits\CodeBlockEntityTrait;
 use App\Entity\Traits\ContentEntityTrait;
+use App\Entity\Traits\DescriptionEntityTrait;
 use App\Entity\Traits\RedirectEntityTrait;
 use App\Entity\Traits\SeoAwareEntityTrait;
 use App\Entity\Traits\SitemapEntityTrait;
 use App\Entity\Traits\SluggableEntityTrait;
-use App\Entity\Traits\SourcesEntityTrait;
+use App\Entity\Traits\SubContentEntityTrait;
 use App\Entity\Traits\SubTitleEntityTrait;
 use App\Entity\Traits\TitleEntityTrait;
 use App\Repository\Page\AbstractPageRepository;
@@ -42,16 +43,17 @@ use Gedmo\Translatable\Translatable;
 #[Gedmo\TranslationEntity(class: PageTranslation::class)]
 abstract class AbstractPage extends AbstractEntity implements SluggableInterface, SeoAwareInterface, Translatable
 {
+    use SluggableEntityTrait;
     use ActiveEntityTrait;
     use TitleEntityTrait;
     use SubTitleEntityTrait;
+    use DescriptionEntityTrait;
     use ContentEntityTrait;
-    use SluggableEntityTrait;
+    use SubContentEntityTrait;
     use SeoAwareEntityTrait;
     use SitemapEntityTrait;
     use RedirectEntityTrait;
     use CodeBlockEntityTrait;
-    use SourcesEntityTrait;
 
     /*
      * Translatable fields: redeclared from the traits above to add #[Gedmo\Translatable].

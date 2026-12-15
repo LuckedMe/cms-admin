@@ -8,7 +8,7 @@
             and child.code != 'admin.site.settings'
             and child.code != 'admin.site.email_template'
         %}
-            <a href="{{ admin.generateChildListUrl(child, object) }}?filters=reset"
+            <a href="{{ admin.generateChildListUrl(child, object) }}?"
                class="btn btn-sm btn-default child-link">
                 <i class="fa fa-edit"></i> {{ child.label|trans({}, admin.translationDomain) }}
             </a>

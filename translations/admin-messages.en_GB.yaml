@@ -176,8 +176,9 @@ PAGE_ENTITY:
         TITLE: 'Title'
         SUB_TITLE: 'Sub Title'
         SLUG: 'Slug'
-        DESCRIPTION: 'Short Description'
+        DESCRIPTION: 'Description'
         CONTENT: 'Content'
+        SUB_CONTENT: 'Sub Content'
         CODE_BLOCK: 'Code block'
         REDIRECT: 'Redirect'
         INDEXED: 'Should be Indexed by Search Engines?'
@@ -193,6 +194,7 @@ PAGE_ENTITY:
         SUB_TITLE: ''
         DESCRIPTION: ''
         CONTENT: ''
+        SUB_CONTENT: ''
         CODE_BLOCK: 'Code will be inserted "as is" at the bottom of the page. Useful for custom JavaScript trackers.'
         REDIRECT: 'Leave blank unless you want page redirected to a specified location'
         HOMEPAGE: ''
@@ -212,11 +214,9 @@ ARTICLE_ENTITY:
         IMAGE: 'Image'
         IMAGE_ALT: 'Image Alt'
         IMAGE_DOWNLOAD: 'Download'
-        DESCRIPTION: 'Short Description'
     HELP:
         IMAGE: 'Article Image should be no less than "%SIZE%" otherwise the image will be resized to the best fit'
         IMAGE_ALT: 'Article Image Alternate Text'
-        DESCRIPTION: ''
 
 PAGE_RELATED_ARTICLE_ENTITY:
     SECTION:

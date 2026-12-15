@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Entity\Page;
 
-use App\Entity\Traits\DescriptionEntityTrait;
 use App\Entity\Traits\ImageAltEntityTrait;
 use App\Repository\Page\ArticleRepository;
 use Carbon\CarbonImmutable;
@@ -24,14 +23,9 @@ use function implode;
 #[ORM\Entity(repositoryClass: ArticleRepository::class)]
 class Article extends AbstractPage
 {
-    use DescriptionEntityTrait;
     use ImageAltEntityTrait;
 
     // Translatable fields: redeclared from the traits above to add #[Gedmo\Translatable], see AbstractPage.
-
-    #[Gedmo\Translatable]
-    #[ORM\Column(name: 'description', type: Types::TEXT, length: 65535, nullable: true)]
-    private ?string $description = null;
 
     #[Gedmo\Translatable]
     #[ORM\Column(name: 'image_alt', type: Types::STRING, length: 255, nullable: true)]
