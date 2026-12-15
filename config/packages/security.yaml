@@ -51,7 +51,7 @@ security:
         api_doc_users:
             memory:
                 users:
-                    apidoc_user: { password: '92hkif90ln', roles: [ ROLE_API_DOC ] }
+                    apidoc_user: { password: '%env(API_DOC_PASSWORD)%', roles: [ ROLE_API_DOC ] }
 
         api_site_users:
             lexik_jwt:
