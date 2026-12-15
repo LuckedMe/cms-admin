@@ -70,8 +70,16 @@ abstract class AbstractPage extends AbstractEntity implements SluggableInterface
     private ?string $subTitle = null;
 
     #[Gedmo\Translatable]
+    #[ORM\Column(name: 'description', type: Types::TEXT, length: 65535, nullable: true)]
+    private ?string $description = null;
+
+    #[Gedmo\Translatable]
     #[ORM\Column(name: 'content', type: Types::TEXT, length: 65535, nullable: true)]
     private ?string $content = null;
+
+    #[Gedmo\Translatable]
+    #[ORM\Column(name: 'sub_content', type: Types::TEXT, length: 65535, nullable: true)]
+    private ?string $subContent = null;
 
     #[Gedmo\Translatable]
     #[ORM\Column(name: 'meta_title', type: Types::STRING, length: 255, nullable: true)]
