@@ -11,7 +11,13 @@
             <a href="{{ admin.generateUrl(route, {'id': object_id, 'tl': locale}|merge(block_context.settings.locale_switcher_route_parameters)) }}"
                class="btn {{ block_context.settings.current_locale == locale ? 'btn-primary active' : 'btn-default' }}"
                title="{{ 'admin.locale_switcher.tooltip'|trans([], 'SonataTranslationBundle') }}">
-                {{ locale|localeName(app.request.locale) }}
+                {# short label: "English (GB)" instead of "English (United Kingdom)" #}
+                {% set parts = locale|split('_') %}
+                {% if locale == 'en_GB' %}
+                    {{ parts|first|localeName(app.request.locale) }}{% if parts|length > 1 %} ({{ parts|last }}){% endif %}
+                {% else %}
+                    {{ locale|sonata_language_name(locale)|capitalize }}{% if parts|length > 1 %} ({{ parts|last }}){% endif %}
+                {% endif %}
             </a>
         {% endfor %}
     </div>
