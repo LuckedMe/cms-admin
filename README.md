@@ -7,7 +7,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 [![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/)
 [![Symfony](https://img.shields.io/badge/Symfony-8.2-000000?style=for-the-badge&logo=symfony&logoColor=white)](https://symfony.com/)
 [![Doctrine ORM](https://img.shields.io/badge/Doctrine_ORM-3.8-F58220?style=for-the-badge&logo=doctrine&logoColor=white)](https://www.doctrine-project.org/)
-[![Sonata Admin](https://img.shields.io/badge/Sonata_Admin-4.44-1E88E5?style=for-the-badge)](https://docs.sonata-project.org/projects/SonataAdminBundle/)
+[![Sonata Admin](https://img.shields.io/badge/Sonata_Admin-4.46-1E88E5?style=for-the-badge)](https://docs.sonata-project.org/projects/SonataAdminBundle/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
 
 **Frontend**
@@ -24,7 +24,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 
 **Tooling**
 
-[![PHP-CS-Fixer](https://img.shields.io/badge/PHP--CS--Fixer-3.95+-4B8BBE?style=for-the-badge)](https://cs.symfony.com/)
+[![PHP-CS-Fixer](https://img.shields.io/badge/PHP--CS--Fixer-3.95.33+-4B8BBE?style=for-the-badge)](https://cs.symfony.com/)
 [![Composer](https://img.shields.io/badge/Composer-2-885630?style=for-the-badge&logo=composer&logoColor=white)](https://getcomposer.org/)
 [![Yarn](https://img.shields.io/badge/Yarn-1.x-2C8EBB?style=for-the-badge&logo=yarn&logoColor=white)](https://yarnpkg.com/)
 
@@ -55,6 +55,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 - On-the-fly image resizing and cropping (`/images/{type}/{crop}/{width}x{height}/{image}`, Intervention Image).
 - Asynchronous processing with Symfony Messenger (three priority queues plus a notification queue).
 - CMS embeds (banner, contact us form `contact-us-form`, FAQ group, image gallery) that can be inserted into content; the Twig templates are in `templates/cms-embed/`, the classes in `src/Service/CmsEmbed/`.
+- HTML e-mail templates (`templates/email/`) written with Inky markup and styled with Foundation for Emails (`assets/email/`, inlined at render time).
 - Per-site actions in the admin: reset the API token and clear the cache of the public website.
 
 ## Tech stack
@@ -63,18 +64,19 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 |---|---|---|---|
 | Language | PHP | `>=8.4` (Docker image: 8.4) | Application runtime |
 | Framework | Symfony | 8.2.* | HTTP kernel, security, Messenger, Serializer, Validator, rate limiter |
-| Admin UI | Sonata Admin + Doctrine ORM admin | ^4.44 / ^4.22 | CRUD back office |
+| Admin UI | Sonata Admin + Doctrine ORM admin | ^4.46 / ^4.22 | CRUD back office |
 | Persistence | Doctrine ORM, Migrations | ^3.8 / ^4.0 | Entities and schema migrations |
 | Database | MySQL | 8.0 | Data storage |
-| Auth (API) | LexikJWTAuthenticationBundle, Gesdinet JWT refresh token | ^3.2 / ^3.1 | Site API tokens |
+| Auth (API) | LexikJWTAuthenticationBundle, Gesdinet JWT refresh token | ^3.2 / ^3.2.1 | Site API tokens |
 | Auth (admin) | Sonata Google Authenticator | ^2.3 | Two-step admin login |
 | Editor | FOSCKEditorBundle, FMElfinderBundle | ^2.8 / ^14.0 | Rich text and file manager |
-| Files | Flysystem, VichUploader, Intervention Image | ^3.36 / ^3.0 / ^4.4 | Storage, uploads, image processing |
-| API docs | NelmioApiDocBundle, NelmioCorsBundle | ^5.13 / ^2.6 | OpenAPI and CORS |
+| Files | Flysystem, VichUploader, Intervention Image | ^3.36 / ^3.0 / ^4.4.3 | Storage, uploads, image processing |
+| API docs | NelmioApiDocBundle, NelmioCorsBundle | ^5.14 / ^2.6 | OpenAPI and CORS |
+| E-mail | Symfony Mailer, Twig Inky and CSS inliner extensions | 8.2.* / ^3.26 | HTML e-mails with inlined styles |
 | Frontend build | Webpack Encore, Sass | ^7.0 / ^1.106 | Admin assets from `assets/` to `public/assets` |
 | Web server | Nginx | mainline | Static files, FastCGI to php-fpm |
 | Containers | Docker Compose | n/a | Dev and production stacks |
-| Code style | PHP-CS-Fixer | >=3.95.30 | `composer lint` / `lint:fix` |
+| Code style | PHP-CS-Fixer | >=3.95.33 | `composer lint` / `lint:fix` |
 
 ## Quick start
 
@@ -160,6 +162,7 @@ Symfony loads `.env`, then `.env.local`, then `.env.$APP_ENV`, then `.env.$APP_E
 | `JWT_SECRET_KEY`, `JWT_PUBLIC_KEY` | Paths of the JWT keypair | `config/jwt/*.pem` |
 | `JWT_PASSPHRASE` | JWT private key passphrase (**secret**) | set it yourself |
 | `JWT_TOKEN_TTL` | Token lifetime in seconds | set in `.env` |
+| `API_DOC_PASSWORD` | HTTP Basic password of `apidoc_user` for `/api/doc` (**secret**) | override it |
 | `RATE_LIMIT_ADMIN_LOGIN_MAX_ATTEMPTS`, `..._GLOBAL_MAX_ATTEMPTS`, `..._INTERVAL` | Admin login limiter | `5`, `5`, `5 minutes` |
 | `RATE_LIMIT_API_SITE_LOGIN_MAX_ATTEMPTS`, `..._GLOBAL_MAX_ATTEMPTS`, `..._INTERVAL` | API login limiter | `50`, `100`, `5 minutes` |
 | `RATE_LIMIT_API_SITE_MAX_REQUESTS`, `RATE_LIMIT_API_SITE_REQUESTS_INTERVAL` | API request limiter | `120`, `1 minute` |
@@ -182,7 +185,7 @@ Production-only variables (`APP_IMAGE`, `APP_TAG`, `HTTP_PORT`, `RUN_MIGRATIONS`
 | GET | `/api/sites/{id}/banners/random` | Random banner |
 | POST | `/api/sites/{id}/contacts` | Submit a contact request |
 
-- **API documentation**: `/api/doc` asks for HTTP Basic credentials (the `api_doc_users` provider in `config/packages/security.yaml`); `/admin/api/doc` uses the admin login.
+- **API documentation**: `/api/doc` asks for HTTP Basic credentials: user `apidoc_user`, password from `API_DOC_PASSWORD`; `/admin/api/doc` uses the admin login.
 - **Admin API**: `GET /admin/api/cms-embeds` lists the available CMS embeds.
 - Request examples live in [tests/_https](./tests/_https) (`.http` files for the IDE HTTP client).
 - List all routes: `make php-console`, then `bin/console debug:router`.
@@ -231,10 +234,10 @@ src/
 ├── EntityListener/        Doctrine listeners (HTML sanitizing, user, page)
 ├── EventSubscriber/       JWT, locale, rate limiting, exception to error conversion
 ├── Message/, MessageHandler/   Command, Query and Event messages and handlers
-├── Contract/              Interfaces (messages, repositories, DTOs, requests)
+├── Contract/              Interfaces (messages, repositories, DTOs, requests) and dictionaries
 ├── Security/, Service/, Repository/, Serializer/, Validator/, ValueObject/, Twig/
 config/                    Symfony config; config/admin/*.yaml registers Sonata admins
-assets/                    SCSS, images, CKEditor plugins (built by Webpack Encore)
+assets/                    SCSS, images, CKEditor plugins (built by Webpack Encore), e-mail stylesheet
 migrations/                Doctrine migrations
 .docker/                   Dev images (php-fpm, nodejs, nginx, mysql, ...)
 Dockerfile                 Production image (targets: app, nginx)
@@ -268,6 +271,8 @@ The root [Dockerfile](./Dockerfile) builds two images, `app` (php-fpm with code,
 cp .env.prod.local.dist .env.prod.local   # fill in passwords, APP_SECRET, domain, locales
 docker compose -f docker-compose.prod.yaml --env-file .env.prod.local up -d --build
 ```
+
+On the VPS, add `-f docker-compose.traefik.yaml` (a server-only file with the Traefik labels) to every `docker compose` command, or the site answers 404. `bin/deploy.sh` and the `make prod-*` targets add it when the file exists. From your own machine, `bin/deploy.sh --remote` runs the deploy over SSH; push your commits first.
 
 | Task | Command |
 |---|---|
