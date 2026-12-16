@@ -1,5 +1,8 @@
 twig:
     file_name_pattern: '*.twig'
+    paths:
+        # Foundation for Emails stylesheet, inlined into e-mails
+        '%kernel.project_dir%/assets/email': email_assets
 
 when@test:
     twig:

@@ -469,6 +469,9 @@
             "webpack.config.js"
         ]
     },
+    "twig/extra-bundle": {
+        "version": "v3.31.0"
+    },
     "vich/uploader-bundle": {
         "version": "3.0",
         "recipe": {
