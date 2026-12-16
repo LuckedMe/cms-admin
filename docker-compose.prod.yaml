@@ -13,7 +13,7 @@ x-app: &app
     restart: unless-stopped
     env_file:
         - .env.prod.local
-    environment:
+    environment: &app-env
         APP_ENV: prod
         APP_DEBUG: 0
         DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}?serverVersion=8.0.32&charset=utf8mb4
@@ -38,11 +38,7 @@ services:
             context: .
             target: app
         environment:
-            APP_ENV: prod
-            APP_DEBUG: 0
-            DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}?serverVersion=8.0.32&charset=utf8mb4
-            JWT_SECRET_KEY: /var/www/html/config/jwt/private.pem
-            JWT_PUBLIC_KEY: /var/www/html/config/jwt/public.pem
+            <<: *app-env
             RUN_MIGRATIONS: ${RUN_MIGRATIONS:-1}
 
     # consumes the async messenger queues (MESSENGER_TRANSPORT_DSN), highest priority first;
@@ -50,6 +46,11 @@ services:
     messenger-worker:
         <<: *app
         command: ["php", "bin/console", "messenger:consume", "queue_high_priority", "queue_standard_priority", "queue_low_priority", "queue_notification", "--time-limit=3600", "--memory-limit=256M"]
+        # only php-fpm migrates: two containers migrating at once collide. This overrides
+        # a RUN_MIGRATIONS set in .env.prod.local, which the worker reads through env_file
+        environment:
+            <<: *app-env
+            RUN_MIGRATIONS: 0
         profiles:
             - worker
         depends_on:
