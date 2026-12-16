@@ -167,7 +167,7 @@ Symfony loads `.env`, then `.env.local`, then `.env.$APP_ENV`, then `.env.$APP_E
 | `RATE_LIMIT_API_SITE_LOGIN_MAX_ATTEMPTS`, `..._GLOBAL_MAX_ATTEMPTS`, `..._INTERVAL` | API login limiter | `50`, `100`, `5 minutes` |
 | `RATE_LIMIT_API_SITE_MAX_REQUESTS`, `RATE_LIMIT_API_SITE_REQUESTS_INTERVAL` | API request limiter | `120`, `1 minute` |
 
-Production-only variables (`APP_IMAGE`, `APP_TAG`, `HTTP_PORT`, `RUN_MIGRATIONS`, `MYSQL_*`, `APP_DOMAIN`) are listed in [.env.prod.local.dist](./.env.prod.local.dist).
+Production-only variables (`APP_IMAGE`, `APP_TAG`, `HTTP_PORT`, `RUN_MIGRATIONS`, `MYSQL_*`) are listed in [.env.prod.local.dist](./.env.prod.local.dist).
 
 ## Usage
 

@@ -96,7 +96,6 @@ nano .env.prod.local
 | `MYSQL_PASSWORD` / `MYSQL_ROOT_PASSWORD` | generated with `openssl rand -hex 24` (hex does not break the `DATABASE_URL`) |
 | `APP_SECRET` | output of `openssl rand -hex 32` |
 | `TIMEZONE` | `UTC` or `Europe/Kyiv` |
-| `APP_DOMAIN` | `cms.lucked.me`: **must equal the public host**. The admin routes and the admin firewall are bound to it; if it is wrong, every `/admin` URL returns 404 |
 | `DEFAULT_URI` | `https://cms.lucked.me/` |
 | `DEFAULT_LOCALE` / `LOCALES` | as in the dist file |
 | `CORS_ALLOW_ORIGIN` | `^https://cms\.lucked\.me$`; add other browser origins with `\|` in the regex |
@@ -344,7 +343,6 @@ First look at `docker compose -f docker-compose.prod.yaml -f docker-compose.trae
 |---|---|
 | `404 page not found` from Traefik on `/admin` or `/api` | `docker-compose.traefik.yaml` is missing on the server, or a compose command was run without `-f docker-compose.traefik.yaml` (nginx was recreated without labels): rerun `up -d` with both files (section 6); otherwise check `docker compose logs traefik` in `infrastructure/` or that the host is `cms.lucked.me` |
 | `404 page not found` from Traefik on `/` | the router rule lacks ``Path(`/`)``: copy the rule label from section 7 |
-| Every `/admin/...` URL is a Symfony 404 | `APP_DOMAIN` in `.env.prod.local` differs from the public host (the default is `cms-admin.local`); fix it and run `docker compose -f docker-compose.prod.yaml -f docker-compose.traefik.yaml --env-file .env.prod.local up -d` |
 | Admin page without CSS/JS, broken images or favicon | `/assets`, `/bundles`, `/images` or `/uploaded` is missing from the router rule |
 | Uploaded files return 404 | the `uploaded` volume is not mounted in nginx, or the rule lacks `/uploaded` |
 | `/api/sites/auth/login` returns 500 ("Unable to create a signed JWT", key not readable) | the `jwt` volume is empty: generate the keypair (8.1); check `JWT_PASSPHRASE` |
