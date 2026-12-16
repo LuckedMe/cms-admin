@@ -28,8 +28,10 @@ class Faq extends AbstractEntity implements Translatable
 {
     use ActiveEntityTrait;
     use PositionEntityTrait;
-    use AdminTitleEntityTrait;
     use TitleEntityTrait;
+
+    #[ORM\Column(name: 'show_title', type: Types::BOOLEAN, nullable: false, options: ['default' => false])]
+    private bool $showTitle = true;
 
     #[ORM\ManyToOne(targetEntity: Site::class, inversedBy: 'faqs')]
     #[ORM\JoinColumn(name: 'site_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
@@ -69,6 +71,18 @@ class Faq extends AbstractEntity implements Translatable
     public function __toString(): string
     {
         return $this->getTitle() ?? 'New entity';
+    }
+
+    public function isShowTitle(): ?bool
+    {
+        return $this->showTitle;
+    }
+
+    public function setShowTitle(bool $showTitle): static
+    {
+        $this->showTitle = $showTitle;
+
+        return $this;
     }
 
     public function getSite(): ?Site

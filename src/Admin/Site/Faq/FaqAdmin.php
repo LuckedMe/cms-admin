@@ -21,18 +21,6 @@ class FaqAdmin extends BaseFaqAdmin
         $form->with($title, ['label' => $title]);
 
         $form->add(
-            'adminTitle',
-            TextType::class,
-            [
-                'required'           => false,
-                'label'              => 'FAQ_ENTITY.LABEL.ADMIN_TITLE',
-                'help'               => 'FAQ_ENTITY.HELP.ADMIN_TITLE',
-                'constraints'        => [],
-                'translation_domain' => $this->getTranslationDomain(),
-            ]
-        );
-
-        $form->add(
             'title',
             TextType::class,
             [
@@ -42,6 +30,13 @@ class FaqAdmin extends BaseFaqAdmin
                 'constraints'        => [],
                 'translation_domain' => $this->getTranslationDomain(),
             ]
+        );
+
+        $this->configureFormFieldActive(
+            $form,
+            'showTitle',
+            'FAQ_ENTITY.LABEL.SHOW_TITLE',
+            'FAQ_ENTITY.HELP.SHOW_TITLE'
         );
 
         $form->add(

@@ -6,6 +6,7 @@ namespace App\Admin\Faq;
 
 use App\Admin\AbstractAdmin;
 use App\Admin\Traits\ConfigureFilterTrait;
+use App\Admin\Traits\ConfigureFormTrait;
 use App\Admin\Traits\ConfigureListTrait;
 use App\Entity\Faq\Faq;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
@@ -20,6 +21,7 @@ class FaqAdmin extends AbstractAdmin
 {
     use ConfigureFilterTrait;
     use ConfigureListTrait;
+    use ConfigureFormTrait;
 
     protected function configureDefaultSortValues(array &$sortValues): void
     {
@@ -42,12 +44,6 @@ class FaqAdmin extends AbstractAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $this->configureListFieldPosition($list);
-        $this->configureListFieldText(
-            $list,
-            'adminTitle',
-            'FAQ_ENTITY.LABEL.ADMIN_TITLE',
-            ['identifier' => true, 'route' => ['name' => 'edit']],
-        );
 
         $this->configureListFieldText(
             $list,
@@ -65,18 +61,6 @@ class FaqAdmin extends AbstractAdmin
     {
         $title = $this->transLocaleTitle('FAQ_ENTITY.SECTION.MAIN');
         $form->with($title, ['label' => $title]);
-
-        $form->add(
-            'adminTitle',
-            TextType::class,
-            [
-                'required'           => false,
-                'label'              => 'FAQ_ENTITY.LABEL.ADMIN_TITLE',
-                'help'               => 'FAQ_ENTITY.HELP.ADMIN_TITLE',
-                'constraints'        => [],
-                'translation_domain' => $this->getTranslationDomain(),
-            ]
-        );
 
         $form->add(
             'title',
