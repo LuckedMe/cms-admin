@@ -5643,6 +5643,32 @@
                         "default": false,
                         "description": "Create the refresh tokens table on the first request when it does not exist. Off by default: it runs DDL while serving traffic, so the connection needs rights to alter the schema. Prefer a migration."
                     },
+                    "single_use": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": false,
+                        "description": "When true, generate a new refresh token on consumption (deleting the old one)"
+                    },
+                    "token_parameter_name": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "refresh_token",
+                        "description": "The default request parameter name containing the refresh token for all authenticators."
+                    },
+                    "return_expiration": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": false,
+                        "description": "When true, the response will include the token expiration timestamp"
+                    },
+                    "return_expiration_parameter_name": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "refresh_token_expiration",
+                        "description": "The default response parameter name containing the refresh token expiration timestamp"
+                    },
+                    "default_invalid_batch_size": {
+                        "$ref": "#/$defs/types/integer",
+                        "minimum": 1,
+                        "default": 1000,
+                        "description": "The default batch size when clearing invalid tokens"
+                    },
                     "dbal_columns": {
                         "$ref": "#/$defs/types/object_null_or_true",
                         "additionalProperties": {
@@ -5660,16 +5686,6 @@
                             "additionalProperties": false
                         },
                         "description": "Custom column mapping for DBAL persistence layer"
-                    },
-                    "single_use": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": false,
-                        "description": "When true, generate a new refresh token on consumption (deleting the old one)"
-                    },
-                    "token_parameter_name": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": "refresh_token",
-                        "description": "The default request parameter name containing the refresh token for all authenticators."
                     },
                     "cookie": {
                         "anyOf": [
@@ -5729,21 +5745,40 @@
                             "remove_token_from_body": true
                         }
                     },
-                    "return_expiration": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": false,
-                        "description": "When true, the response will include the token expiration timestamp"
-                    },
-                    "return_expiration_parameter_name": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": "refresh_token_expiration",
-                        "description": "The default response parameter name containing the refresh token expiration timestamp"
-                    },
-                    "default_invalid_batch_size": {
-                        "$ref": "#/$defs/types/integer",
-                        "minimum": 1,
-                        "default": 1000,
-                        "description": "The default batch size when clearing invalid tokens"
+                    "cleanup_schedule": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "enabled": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": false
+                                    },
+                                    "frequency": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "1 day",
+                                        "description": "How often expired tokens are cleared, as any frequency accepted by RecurringMessage::every()."
+                                    },
+                                    "direct": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": true,
+                                        "description": "When true and the manager supports it, deletes expired rows directly without hydrating them."
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": [
+                                    "boolean"
+                                ]
+                            }
+                        ],
+                        "default": {
+                            "enabled": false,
+                            "frequency": "1 day",
+                            "direct": true
+                        },
+                        "description": "Schedules automatic cleanup of expired refresh tokens via Symfony Scheduler. Off by default. Needs symfony/scheduler."
                     }
                 },
                 "additionalProperties": false
@@ -15208,7 +15243,8 @@
                         "properties": {
                             "handler": {
                                 "$ref": "#/$defs/types/scalar",
-                                "default": "sonata.admin.security.handler.noop"
+                                "default": null,
+                                "description": "Not setting it is deprecated. It falls back to \"sonata.admin.security.handler.noop\", which grants every action to everybody passing the firewall."
                             },
                             "information": {
                                 "$ref": "#/$defs/types/object_null_or_true",
@@ -15349,7 +15385,7 @@
                         },
                         "additionalProperties": false,
                         "default": {
-                            "handler": "sonata.admin.security.handler.noop",
+                            "handler": null,
                             "information": [],
                             "admin_permissions": [
                                 "CREATE",
@@ -15462,14 +15498,16 @@
                                             "skin-red",
                                             "skin-red-light",
                                             "skin-yellow",
-                                            "skin-yellow-light"
+                                            "skin-yellow-light",
+                                            null
                                         ]
                                     },
                                     {
                                         "$ref": "#/$defs/types/param"
                                     }
                                 ],
-                                "default": "skin-black"
+                                "default": "skin-black",
+                                "description": "AdminLTE skin. Set it to null to not load any skin stylesheet, e.g. when a custom theme brings its own styles."
                             },
                             "use_select2": {
                                 "$ref": "#/$defs/types/boolean",
@@ -15520,6 +15558,31 @@
                                 "$ref": "#/$defs/types/scalar",
                                 "default": "fas fa-folder",
                                 "description": "Icon used for admin services if one isn't provided."
+                            },
+                            "icon_prefixes": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/array_null_or_true",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        }
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/object_null_or_true",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        }
+                                    }
+                                ],
+                                "default": [
+                                    "fa",
+                                    "fas",
+                                    "far",
+                                    "fab",
+                                    "fal",
+                                    "fad"
+                                ],
+                                "description": "CSS classes an icon may start with. Replace the list to use another icon set, e.g. [\"bi\"] for Bootstrap Icons; the icons the bundle uses by default (e.g. \"default_icon\") are Font Awesome icons."
                             },
                             "dropdown_number_groups_per_colums": {
                                 "$ref": "#/$defs/types/integer",
@@ -15584,6 +15647,14 @@
                             "default_label_catalogue": "SonataAdminBundle",
                             "default_translation_domain": null,
                             "default_icon": "fas fa-folder",
+                            "icon_prefixes": [
+                                "fa",
+                                "fas",
+                                "far",
+                                "fab",
+                                "fal",
+                                "fad"
+                            ],
                             "dropdown_number_groups_per_colums": 2,
                             "logo_content": "all",
                             "list_action_button_content": "all",
@@ -15641,6 +15712,10 @@
                                                             },
                                                             "route": {
                                                                 "$ref": "#/$defs/types/scalar"
+                                                            },
+                                                            "icon": {
+                                                                "$ref": "#/$defs/types/scalar",
+                                                                "description": "Icon of the menu item, like the icon of a group: CSS classes (e.g. \"fas fa-edit\") or HTML"
                                                             },
                                                             "roles": {
                                                                 "anyOf": [
@@ -15700,6 +15775,10 @@
                                                             },
                                                             "route": {
                                                                 "$ref": "#/$defs/types/scalar"
+                                                            },
+                                                            "icon": {
+                                                                "$ref": "#/$defs/types/scalar",
+                                                                "description": "Icon of the menu item, like the icon of a group: CSS classes (e.g. \"fas fa-edit\") or HTML"
                                                             },
                                                             "roles": {
                                                                 "anyOf": [
@@ -15802,6 +15881,10 @@
                                                         "route": {
                                                             "$ref": "#/$defs/types/scalar"
                                                         },
+                                                        "icon": {
+                                                            "$ref": "#/$defs/types/scalar",
+                                                            "description": "Icon of the menu item, like the icon of a group: CSS classes (e.g. \"fas fa-edit\") or HTML"
+                                                        },
                                                         "roles": {
                                                             "anyOf": [
                                                                 {
@@ -15859,6 +15942,10 @@
                                                             },
                                                             "route": {
                                                                 "$ref": "#/$defs/types/scalar"
+                                                            },
+                                                            "icon": {
+                                                                "$ref": "#/$defs/types/scalar",
+                                                                "description": "Icon of the menu item, like the icon of a group: CSS classes (e.g. \"fas fa-edit\") or HTML"
                                                             },
                                                             "roles": {
                                                                 "anyOf": [

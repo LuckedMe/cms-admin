@@ -1803,7 +1803,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * }
  * @psalm-type SonataAdminConfig = array{
  *     security?: array{
- *         handler?: scalar|Param|null, // Default: "sonata.admin.security.handler.noop"
+ *         handler?: scalar|Param|null, // Not setting it is deprecated. It falls back to "sonata.admin.security.handler.noop", which grants every action to everybody passing the firewall. // Default: null
  *         information?: array<Param|string|list<scalar|Param|null>>,
  *         admin_permissions?: list<scalar|Param|null>,
  *         role_admin?: scalar|Param|null, // Role which will see the top nav bar and dropdown groups regardless of its configuration // Default: "ROLE_SONATA_ADMIN"
@@ -1827,7 +1827,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         sort_admins?: bool|Param, // Auto order groups and admins by label or id // Default: false
  *         confirm_exit?: bool|Param, // Default: true
  *         js_debug?: bool|Param, // Default: false
- *         skin?: "skin-black"|"skin-black-light"|"skin-blue"|"skin-blue-light"|"skin-green"|"skin-green-light"|"skin-purple"|"skin-purple-light"|"skin-red"|"skin-red-light"|"skin-yellow"|"skin-yellow-light"|Param, // Default: "skin-black"
+ *         skin?: "skin-black"|"skin-black-light"|"skin-blue"|"skin-blue-light"|"skin-green"|"skin-green-light"|"skin-purple"|"skin-purple-light"|"skin-red"|"skin-red-light"|"skin-yellow"|"skin-yellow-light"|Param|null, // AdminLTE skin. Set it to null to not load any skin stylesheet, e.g. when a custom theme brings its own styles. // Default: "skin-black"
  *         use_select2?: bool|Param, // Default: true
  *         use_icheck?: bool|Param, // Default: true
  *         use_bootlint?: bool|Param, // Default: false
@@ -1839,6 +1839,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         default_label_catalogue?: scalar|Param|null, // Deprecated: The "default_label_catalogue" node is deprecated, use "default_translation_domain" instead. // Label Catalogue used for admin services if one isn't provided. // Default: "SonataAdminBundle"
  *         default_translation_domain?: scalar|Param|null, // Translation domain used for admin services if one isn't provided. // Default: null
  *         default_icon?: scalar|Param|null, // Icon used for admin services if one isn't provided. // Default: "fas fa-folder"
+ *         icon_prefixes?: list<scalar|Param|null>,
  *         dropdown_number_groups_per_colums?: int|Param, // Default: 2
  *         logo_content?: "text"|"icon"|"all"|Param, // Default: "all"
  *         list_action_button_content?: "text"|"icon"|"all"|Param, // Default: "all"
@@ -1858,6 +1859,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 admin?: scalar|Param|null,
  *                 label?: scalar|Param|null,
  *                 route?: scalar|Param|null,
+ *                 icon?: scalar|Param|null, // Icon of the menu item, like the icon of a group: CSS classes (e.g. "fas fa-edit") or HTML
  *                 roles?: list<scalar|Param|null>,
  *                 route_params?: list<scalar|Param|null>,
  *                 route_absolute?: bool|Param, // Whether the generated url should be absolute // Default: false
@@ -2777,12 +2779,15 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     cache_pool?: scalar|Param|null, // Store the tokens in a PSR-6 pool instead of a database, as a service id. Expiry is then the pool's job, so nothing has to be scheduled to clear them. It cannot list or revoke a user's sessions, which rules out max_tokens_per_user, reuse detection and gesdinet:jwt:revoke. Mutually exclusive with object_manager and dbal_connection. // Default: null
  *     dbal_table_name?: scalar|Param|null, // The table name for refresh tokens when using DBAL // Default: "refresh_tokens"
  *     dbal_auto_create_table?: bool|Param, // Create the refresh tokens table on the first request when it does not exist. Off by default: it runs DDL while serving traffic, so the connection needs rights to alter the schema. Prefer a migration. // Default: false
+ *     single_use?: scalar|Param|null, // When true, generate a new refresh token on consumption (deleting the old one) // Default: false
+ *     token_parameter_name?: scalar|Param|null, // The default request parameter name containing the refresh token for all authenticators. // Default: "refresh_token"
+ *     return_expiration?: scalar|Param|null, // When true, the response will include the token expiration timestamp // Default: false
+ *     return_expiration_parameter_name?: scalar|Param|null, // The default response parameter name containing the refresh token expiration timestamp // Default: "refresh_token_expiration"
+ *     default_invalid_batch_size?: int|Param, // The default batch size when clearing invalid tokens // Default: 1000
  *     dbal_columns?: array<array{ // Default: []
  *         name?: scalar|Param|null, // The actual column name in the database
  *         type?: scalar|Param|null, // The DBAL type (integer, string, datetime, etc.)
  *     }>,
- *     single_use?: scalar|Param|null, // When true, generate a new refresh token on consumption (deleting the old one) // Default: false
- *     token_parameter_name?: scalar|Param|null, // The default request parameter name containing the refresh token for all authenticators. // Default: "refresh_token"
  *     cookie?: bool|array{
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
  *         same_site?: scalar|Param|null, // One of "none", "lax" or "strict", or empty to leave the attribute off the cookie, which is what Symfony's Cookie takes an empty value to mean. Matched without regard to case, as Cookie does. // Default: "lax"
@@ -2793,9 +2798,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         partitioned?: scalar|Param|null, // Default: false
  *         remove_token_from_body?: scalar|Param|null, // Default: true
  *     },
- *     return_expiration?: scalar|Param|null, // When true, the response will include the token expiration timestamp // Default: false
- *     return_expiration_parameter_name?: scalar|Param|null, // The default response parameter name containing the refresh token expiration timestamp // Default: "refresh_token_expiration"
- *     default_invalid_batch_size?: int|Param, // The default batch size when clearing invalid tokens // Default: 1000
+ *     cleanup_schedule?: bool|array{ // Schedules automatic cleanup of expired refresh tokens via Symfony Scheduler. Off by default. Needs symfony/scheduler.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         frequency?: scalar|Param|null, // How often expired tokens are cleared, as any frequency accepted by RecurringMessage::every(). // Default: "1 day"
+ *         direct?: bool|Param, // When true and the manager supports it, deletes expired rows directly without hydrating them. // Default: true
+ *     },
  * }
  * @psalm-type TwigExtraConfig = array{
  *     cache?: bool|array{
