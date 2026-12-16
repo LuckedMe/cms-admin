@@ -8,6 +8,7 @@ use App\Contract\Repository\FindByIdInterface;
 use App\Entity\Faq\Faq;
 use App\Repository\Traits\PositionRepositoryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Uid\Uuid;
@@ -44,5 +45,25 @@ class FaqRepository extends ServiceEntityRepository implements FindByIdInterface
 
         return $qb->getQuery()
             ->getResult();
+    }
+
+    public function findOneActiveBySiteIdAndTokenAndFaqId(Uuid $siteId, string $token, Uuid $faqId): ?Faq
+    {
+        $qb = $this->createQueryBuilder('f')
+            ->join('f.site', 's', Join::WITH, 's.id = :siteId AND s.token = :token')
+            ->setParameter('siteId', $siteId->toBinary())
+            ->setParameter('token', $token)
+            ->andWhere('s.active = :siteActive')->setParameter('siteActive', true)
+            ->andWhere('f.id = :faqId')->setParameter('faqId', $faqId->toBinary())
+            ->andWhere('f.active = :faqActive')->setParameter('faqActive', true)
+            ->setMaxResults(1);
+
+        try {
+            return $qb
+                ->getQuery()
+                ->getOneOrNullResult();
+        } catch (NonUniqueResultException) {
+            return null;
+        }
     }
 }

@@ -42,7 +42,7 @@ class GetBannerRandomController extends AbstractController
         content: new OA\JsonContent(
             ref: new Model(
                 type: BannerDTO::class,
-                groups: ['banner_details', 'link_details'],
+                groups: ['link_details', 'banner_details'],
             )
         )
     )]
@@ -68,7 +68,7 @@ class GetBannerRandomController extends AbstractController
 
         return $this->json(
             data: $dto,
-            context: ['groups' => ['banner_details', 'link_details']]
+            context: ['groups' => ['link_details', 'banner_details']]
         );
     }
 }

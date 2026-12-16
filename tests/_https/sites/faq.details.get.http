@@ -1,0 +1,10 @@
+@faqId=01a27e9d-1dac-7cc9-8d1e-c6eceabda099
+GET https://cms-admin.local/api/sites/{{site.id}}/faqs/{{faqId}}
+Accept: application/json
+Content-Type: application/json
+Accept-Language: en_GB
+#Accept-Language: uk_UA
+Authorization: Bearer {{token}}
+
+{
+}
