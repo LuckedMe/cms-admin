@@ -17,7 +17,7 @@ use function implode;
 #[ORM\Entity(repositoryClass: ContactRepository::class)]
 class Contact extends AbstractEntity
 {
-    #[ORM\ManyToOne(targetEntity: Site::class, inversedBy: 'banners')]
+    #[ORM\ManyToOne(targetEntity: Site::class)]
     #[ORM\JoinColumn(name: 'site_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     private ?Site $site = null;
 
