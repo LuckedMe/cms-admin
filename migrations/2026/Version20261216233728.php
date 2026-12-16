@@ -19,7 +19,7 @@ final class Version20261216233728 extends AbstractMigration
         $this->addSql(
         /** @lang MySQL */ '
         ALTER TABLE `faqs`
-            ADD `show_title` TINYINT DEFAULT 0 NOT NULL,
+            ADD `show_title` TINYINT DEFAULT 1 NOT NULL,
             DROP `admin_title`
         '
         );

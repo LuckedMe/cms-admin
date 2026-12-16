@@ -29,7 +29,7 @@ class Faq extends AbstractEntity implements Translatable
     use PositionEntityTrait;
     use TitleEntityTrait;
 
-    #[ORM\Column(name: 'show_title', type: Types::BOOLEAN, nullable: false, options: ['default' => false])]
+    #[ORM\Column(name: 'show_title', type: Types::BOOLEAN, nullable: false, options: ['default' => true])]
     private bool $showTitle = true;
 
     #[ORM\ManyToOne(targetEntity: Site::class, inversedBy: 'faqs')]
