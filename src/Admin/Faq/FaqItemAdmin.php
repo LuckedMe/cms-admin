@@ -22,7 +22,7 @@ class FaqItemAdmin extends AbstractAdmin
     use ConfigureFilterTrait;
     use ConfigureListTrait;
 
-    protected const int CK_EDITOR_FAQ_ITEM_HEIGHT = 150;
+    protected const int CK_EDITOR_FAQ_ITEM_HEIGHT = 100;
 
     protected function configureDefaultSortValues(array &$sortValues): void
     {
