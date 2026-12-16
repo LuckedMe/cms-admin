@@ -7,6 +7,7 @@ namespace App\Entity\Faq;
 use App\Entity\AbstractEntity;
 use App\Entity\Site\Site;
 use App\Entity\Traits\ActiveEntityTrait;
+use App\Entity\Traits\AdminTitleEntityTrait;
 use App\Entity\Traits\PositionEntityTrait;
 use App\Entity\Traits\TitleEntityTrait;
 use App\Repository\Faq\FaqRepository;
@@ -27,6 +28,7 @@ class Faq extends AbstractEntity implements Translatable
 {
     use ActiveEntityTrait;
     use PositionEntityTrait;
+    use AdminTitleEntityTrait;
     use TitleEntityTrait;
 
     #[ORM\ManyToOne(targetEntity: Site::class, inversedBy: 'faqs')]

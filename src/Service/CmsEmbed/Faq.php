@@ -42,8 +42,8 @@ class Faq extends AbstractCmsEmbed
 
         if ($site) {
             foreach ($this->faqRepository->findAllBySiteId($siteId) as $faq) {
-                $items[]  = [$faq->getTitle(), (string) $faq->getId()];
-                $labels[] = $faq->getTitle();
+                $items[]  = [$faq->getAdminTitle(), (string) $faq->getId()];
+                $labels[] = $faq->getAdminTitle();
             }
 
             // sort by label

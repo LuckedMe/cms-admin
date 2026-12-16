@@ -370,10 +370,12 @@ FAQ_ENTITY:
     SECTION:
         MAIN: 'Main'
     LABEL:
+        ADMIN_TITLE: 'Admin Title'
         TITLE: 'Faq Title'
         ITEMS: 'Faq Items'
     HELP:
-        TITLE: ''
+        ADMIN_TITLE: 'System field title; field is not translatable; displayed only in the admin area'
+        TITLE: 'Enter Faq title if needed or leave blank'
         ITEMS: ''
 
 FAQ_ITEM_ENTITY:

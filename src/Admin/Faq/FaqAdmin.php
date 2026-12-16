@@ -31,6 +31,7 @@ class FaqAdmin extends AbstractAdmin
 
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
+        $this->configureFilterFieldTranslation($filter, 'adminTitle', 'FAQ_ENTITY.LABEL.ADMIN_TITLE');
         $this->configureFilterFieldTranslation($filter, 'title', 'FAQ_ENTITY.LABEL.TITLE');
 
         $this->configureFilterFieldActive($filter);
@@ -41,6 +42,13 @@ class FaqAdmin extends AbstractAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $this->configureListFieldPosition($list);
+        $this->configureListFieldText(
+            $list,
+            'adminTitle',
+            'FAQ_ENTITY.LABEL.ADMIN_TITLE',
+            ['identifier' => true, 'route' => ['name' => 'edit']],
+        );
+
         $this->configureListFieldText(
             $list,
             'title',
@@ -57,6 +65,18 @@ class FaqAdmin extends AbstractAdmin
     {
         $title = $this->transLocaleTitle('FAQ_ENTITY.SECTION.MAIN');
         $form->with($title, ['label' => $title]);
+
+        $form->add(
+            'adminTitle',
+            TextType::class,
+            [
+                'required'           => false,
+                'label'              => 'FAQ_ENTITY.LABEL.ADMIN_TITLE',
+                'help'               => 'FAQ_ENTITY.HELP.ADMIN_TITLE',
+                'constraints'        => [],
+                'translation_domain' => $this->getTranslationDomain(),
+            ]
+        );
 
         $form->add(
             'title',
