@@ -33,11 +33,10 @@ class FaqAdmin extends AbstractAdmin
 
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
-        $this->configureFilterFieldTranslation($filter, 'adminTitle', 'FAQ_ENTITY.LABEL.ADMIN_TITLE');
+        $this->configureFilterFieldActive($filter, 'showTitle', 'FAQ_ENTITY.LABEL.SHOW_TITLE');
         $this->configureFilterFieldTranslation($filter, 'title', 'FAQ_ENTITY.LABEL.TITLE');
 
         $this->configureFilterFieldActive($filter);
-        $this->configureFilterFieldActive($filter, 'showTitle', 'FAQ_ENTITY.LABEL.SHOW_TITLE');
         $this->configureFilterFieldCreatedAtDateRange($filter);
         $this->configureFilterFieldUpdatedAtDateRange($filter);
     }
@@ -46,6 +45,7 @@ class FaqAdmin extends AbstractAdmin
     {
         $this->configureListFieldPosition($list);
 
+        $this->configureListFieldActive($list, 'showTitle', 'FAQ_ENTITY.LABEL.SHOW_TITLE');
         $this->configureListFieldText(
             $list,
             'title',
@@ -54,7 +54,6 @@ class FaqAdmin extends AbstractAdmin
         );
 
         $this->configureListFieldActive($list);
-        $this->configureListFieldActive($list, 'showTitle', 'FAQ_ENTITY.LABEL.SHOW_TITLE');
         $this->configureListFieldChangedAt($list);
         $this->configureListFieldActions($list);
     }
