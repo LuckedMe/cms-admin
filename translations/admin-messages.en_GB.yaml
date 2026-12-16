@@ -370,7 +370,7 @@ FAQ_ENTITY:
     SECTION:
         MAIN: 'Main'
     LABEL:
-        TITLE: 'Title'
+        TITLE: 'Faq Title'
         ITEMS: 'Faq Items'
     HELP:
         TITLE: ''
@@ -380,8 +380,8 @@ FAQ_ITEM_ENTITY:
     SECTION:
         MAIN: 'Main'
     LABEL:
-        TITLE: 'Title'
-        CONTENT: 'Content'
+        TITLE: 'Question'
+        CONTENT: 'Answer'
     HELP:
         TITLE: ''
         CONTENT: ''
