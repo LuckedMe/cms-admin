@@ -22,32 +22,32 @@
         "lexik/jwt-authentication-bundle": "^3.2",
         "nelmio/api-doc-bundle": "^5.13.2",
         "nelmio/cors-bundle": "^2.6",
-        "nesbot/carbon": "^3.15.1",
+        "nesbot/carbon": "^3.15.2",
         "sonata-project/admin-bundle": "^4.44",
         "sonata-project/doctrine-orm-admin-bundle": "^4.22",
         "sonata-project/google-authenticator": "^2.3",
         "sonata-project/translation-bundle": "^3.7",
         "stof/doctrine-extensions-bundle": "^1.15",
-        "symfony/console": "8.1.*",
-        "symfony/css-selector": "8.1.*",
-        "symfony/doctrine-messenger": "8.1.*",
-        "symfony/dom-crawler": "8.1.*",
-        "symfony/dotenv": "8.1.*",
+        "symfony/console": "8.2.*",
+        "symfony/css-selector": "8.2.*",
+        "symfony/doctrine-messenger": "8.2.*",
+        "symfony/dom-crawler": "8.2.*",
+        "symfony/dotenv": "8.2.*",
         "symfony/flex": "^2.12",
-        "symfony/framework-bundle": "8.1.*",
-        "symfony/html-sanitizer": "8.1.*",
-        "symfony/http-client": "8.1.*",
-        "symfony/mailer": "8.1.*",
-        "symfony/messenger": "8.1.*",
+        "symfony/framework-bundle": "8.2.*",
+        "symfony/html-sanitizer": "8.2.*",
+        "symfony/http-client": "8.2.*",
+        "symfony/mailer": "8.2.*",
+        "symfony/messenger": "8.2.*",
         "symfony/monolog-bundle": "^4.1",
-        "symfony/rate-limiter": "8.1.*",
-        "symfony/runtime": "8.1.*",
-        "symfony/security-bundle": "8.1.*",
-        "symfony/serializer": "8.1.*",
-        "symfony/translation": "8.1.*",
-        "symfony/uid": "8.1.*",
+        "symfony/rate-limiter": "8.2.*",
+        "symfony/runtime": "8.2.*",
+        "symfony/security-bundle": "8.2.*",
+        "symfony/serializer": "8.2.*",
+        "symfony/translation": "8.2.*",
+        "symfony/uid": "8.2.*",
         "symfony/webpack-encore-bundle": "^2.4.3",
-        "symfony/yaml": "8.1.*",
+        "symfony/yaml": "8.2.*",
         "vich/uploader-bundle": "^3.0"
     },
     "config": {
@@ -133,12 +133,12 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "8.1.*"
+            "require": "8.2.*"
         }
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": ">=3.95.30",
         "symfony/maker-bundle": "^1.68",
-        "symfony/web-profiler-bundle": "8.1.*"
+        "symfony/web-profiler-bundle": "8.2.*"
     }
 }

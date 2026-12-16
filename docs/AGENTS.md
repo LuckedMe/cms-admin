@@ -4,7 +4,7 @@ Guide for AI coding agents working on `cms-admin`: a multi-site CMS back office 
 
 ## Stack (verify in `composer.json`, do not assume)
 
-- PHP `>=8.4`, Symfony `8.1.*`, Doctrine ORM 3 + Migrations, MySQL 8.0.
+- PHP `>=8.4`, Symfony `8.2.*`, Doctrine ORM 3 + Migrations, MySQL 8.0.
 - Sonata Admin 4 (back office), Lexik JWT + Gesdinet refresh tokens (site API), NelmioApiDoc (OpenAPI), Symfony Messenger (command/query/event buses and queues), Twig, Webpack Encore + Sass (admin assets), CKEditor 4 and elFinder, Flysystem, VichUploader, Intervention Image.
 - Not installed, do not assume: API Platform, Symfony Lock, Codeception, PHPUnit, DoctrineFixturesBundle. Add a capability with `composer require <package>` and let the Flex recipe configure it; never hand-edit `config/bundles.php`.
 

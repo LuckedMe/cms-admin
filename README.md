@@ -5,7 +5,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 **Backend**
 
 [![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/)
-[![Symfony](https://img.shields.io/badge/Symfony-8.1-000000?style=for-the-badge&logo=symfony&logoColor=white)](https://symfony.com/)
+[![Symfony](https://img.shields.io/badge/Symfony-8.2-000000?style=for-the-badge&logo=symfony&logoColor=white)](https://symfony.com/)
 [![Doctrine ORM](https://img.shields.io/badge/Doctrine_ORM-3.8-F58220?style=for-the-badge&logo=doctrine&logoColor=white)](https://www.doctrine-project.org/)
 [![Sonata Admin](https://img.shields.io/badge/Sonata_Admin-4.44-1E88E5?style=for-the-badge)](https://docs.sonata-project.org/projects/SonataAdminBundle/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
@@ -62,7 +62,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 | Layer | Technology | Version | Purpose |
 |---|---|---|---|
 | Language | PHP | `>=8.4` (Docker image: 8.4) | Application runtime |
-| Framework | Symfony | 8.1.* | HTTP kernel, security, Messenger, Serializer, Validator, rate limiter |
+| Framework | Symfony | 8.2.* | HTTP kernel, security, Messenger, Serializer, Validator, rate limiter |
 | Admin UI | Sonata Admin + Doctrine ORM admin | ^4.44 / ^4.22 | CRUD back office |
 | Persistence | Doctrine ORM, Migrations | ^3.8 / ^4.0 | Entities and schema migrations |
 | Database | MySQL | 8.0 | Data storage |
