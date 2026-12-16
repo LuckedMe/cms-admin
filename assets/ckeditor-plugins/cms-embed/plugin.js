@@ -11,7 +11,9 @@ CKEDITOR.plugins.add('cms-embed', {
     init: function (editor) {
         'use strict';
 
-        const locale = getLocale(editor);
+        const params = new URLSearchParams(window.location.search);
+        const locale = params.get('tl') ?? DEFAULT_LOCALE;
+
         const cmsEmbedKey = getCmsEmbedKey(editor);
 
         CMS_EMBEDS[cmsEmbedKey] = [];
