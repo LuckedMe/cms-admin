@@ -1,1 +1,7 @@
-[[review-list]]
+<review-list
+    {%- block params -%}
+        {%- for param, value in params|default({}) -%}
+            {{ ' ' ~ param }}="{{ value }}"
+        {%- endfor -%}
+    {%- endblock -%}
+></review-list>

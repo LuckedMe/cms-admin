@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Service\CmsEmbed;
 
+use function array_merge;
+
 class ExampleAdvanced extends AbstractCmsEmbed
 {
-    public const string ID    = 'example-advanced';
-    public const string LABEL = 'Example Advanced CmsEmbed';
-    public const string HELP  = '';
-    // public const bool   ACTIVE = false;
+    public const string ID     = 'example-advanced';
+    public const string LABEL  = 'Example Advanced CmsEmbed';
+    public const string HELP   = '';
+    public const bool   ACTIVE = false;
 
     /**
      * @see https://ckeditor.com/docs/ckeditor4/latest/guide/dev_howtos_dialog_windows.html
@@ -151,7 +153,12 @@ class ExampleAdvanced extends AbstractCmsEmbed
             'className' => 'mask-text-1',
             'type'      => 'text',
             'label'     => 'Masked Text #1',
-            'default'   => 'This inpit is displayed by mask conditions',
+            'default'   => 'This input is displayed by mask conditions',
         ],
     ];
+
+    public function getParams(array $context = []): array
+    {
+        return array_merge(static::PARAMS, $context);
+    }
 }

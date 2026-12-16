@@ -1,9 +1,7 @@
 <auth-login-form
     {%- block params -%}
-        {% if params is defined %}
-            {% for param in params %}
-                {{ ' data-%s=%s '|format(param.paramId, param.paramValue) }}
-            {% endfor %}
-        {% endif %}
+        {%- for param, value in params|default({}) -%}
+            {{ ' ' ~ param }}="{{ value }}"
+        {%- endfor -%}
     {%- endblock -%}
 ></auth-login-form>

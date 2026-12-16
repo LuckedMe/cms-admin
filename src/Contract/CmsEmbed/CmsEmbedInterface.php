@@ -8,7 +8,8 @@ use App\Security\User\ApiSiteUser;
 
 interface CmsEmbedInterface
 {
-    public const CAMPAIGN_PARAM_ID = 'campaign';
+    public const string CONTEXT_SITE_ID   = 'site-id';
+    public const string CAMPAIGN_PARAM_ID = 'campaign';
 
     public function getId(): string;
 
@@ -24,7 +25,7 @@ interface CmsEmbedInterface
      * @see https://ckeditor.com/docs/ckeditor4/latest/guide/dev_howtos_dialog_windows.html
      * @see https://ckeditor.com/docs/ckeditor4/latest/api/CKEDITOR_dialog_definition.html
      */
-    public function getParams(): array;
+    public function getParams(array $context = []): array;
 
     public function getPlaceholder(): string;
 

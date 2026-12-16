@@ -1,1 +1,7 @@
-[[gallery-images]]
+<gallery-images
+    {%- block params -%}
+        {%- for param, value in params|default({}) -%}
+            {{ ' ' ~ param }}="{{ value }}"
+        {%- endfor -%}
+    {%- endblock -%}
+></gallery-images>

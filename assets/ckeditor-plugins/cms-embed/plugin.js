@@ -19,7 +19,7 @@ CKEDITOR.plugins.add('cms-embed', {
         // resolve siteId from url e.g. https://example.com/site/01a16459-7d94-7436-bef8-491f292baedf/param-1/value-1
         const match = window.location.pathname.match(/\/site\/([^/]+)/);
         const siteId = match?.[1] ?? null;
-        const cmsEmbedUrl = document.documentElement.dataset.apiCmsEmbedCollectionUrl + (siteId ? '?site=' + siteId : '');
+        const cmsEmbedUrl = document.documentElement.dataset.apiCmsEmbedCollectionUrl + (siteId ? '?site_id=' + siteId : '');
 
         // load cms-embeds
         const xhr = new XMLHttpRequest();
@@ -310,73 +310,73 @@ const newDialog = (cmsEmbed, cmsEmbedKey, minWidth, minHeight) => {
                 }
             }
 
-            /** @var {Element|null} visibilityElement */
-            let visibilityElement = null;
-            let visibilityFound = false;
-            /** @var {HTMLCollection} children */
-            let children = cmsEmbed.element.$.children;
-            for (let i = 0; i < children.length; i++) {
-                if (children.item(i) !== null &&
-                    children.item(i).classList.contains('cms-embed-visibility')
-                ) {
-                    visibilityFound = true;
-                    visibilityElement = children.item(i);
-                    if (visibilityElement.children.length === 0) {
-                        visibilityElement.innerHTML = '';
-                    }
-                }
-            }
-
-            if (visibilityFound === false) {
-                let visibilityElement = document.createElement('div');
-                visibilityElement.innerHTML = '';
-                visibilityElement.classList.add('cms-embed-visibility');
-                cmsEmbed.element.$.appendChild(visibilityElement);
-            }
-
-            // set cmsEmbed visibility for user from param value
-            // @see CmsEmbedInterface::VISIBILITY_PARAM_ID
-            if (this.id === 'visibility') {
-                let visibilityLabel = null;
-
-                // resolve help text from drop-down options
-                if (this.type === 'select' &&
-                    // eslint-disable-next-line no-prototype-builtins
-                    this.hasOwnProperty('items')
-                ) {
-                    this.items.forEach((item) => {
-                        let label = typeof (item[0]) !== 'undefined' ? item[0] : null;
-                        let value = typeof (item[1]) !== 'undefined' ? item[1] : null;
-                        if (value !== null && value === this.getValue()) {
-                            visibilityLabel = label;
-                        }
-                    });
-
-                    // resolve default visibility
-                    if (visibilityLabel === null) {
-                        visibilityLabel = this.getValue();
-                    }
-
-                    if (visibilityLabel !== null) {
-                        /** @var {HTMLCollection} children */
-                        let children = visibilityElement.children;
-
-                        for (let i = 0; i < children.length; i++) {
-                            let visibilityUser = children.item(i);
-                            if (visibilityUser !== null &&
-                                visibilityUser.classList.contains('cms-embed-visibility-user')
-                            ) {
-                                visibilityElement.removeChild(visibilityUser);
-                            }
-                        }
-
-                        let visibilityUser = document.createElement('div');
-                        visibilityUser.innerHTML = visibilityLabel;
-                        visibilityUser.classList.add('cms-embed-visibility-user');
-                        visibilityElement.appendChild(visibilityUser);
-                    }
-                }
-            }
+            // /** @var {Element|null} visibilityElement */
+            // let visibilityElement = null;
+            // let visibilityFound = false;
+            // /** @var {HTMLCollection} children */
+            // let children = cmsEmbed.element.$.children;
+            // for (let i = 0; i < children.length; i++) {
+            //     if (children.item(i) !== null &&
+            //         children.item(i).classList.contains('cms-embed-visibility')
+            //     ) {
+            //         visibilityFound = true;
+            //         visibilityElement = children.item(i);
+            //         if (visibilityElement.children.length === 0) {
+            //             visibilityElement.innerHTML = '';
+            //         }
+            //     }
+            // }
+            //
+            // if (visibilityFound === false) {
+            //     let visibilityElement = document.createElement('div');
+            //     visibilityElement.innerHTML = '';
+            //     visibilityElement.classList.add('cms-embed-visibility');
+            //     cmsEmbed.element.$.appendChild(visibilityElement);
+            // }
+            //
+            // // set cmsEmbed visibility for user from param value
+            // // @see CmsEmbedInterface::VISIBILITY_PARAM_ID
+            // if (this.id === 'visibility') {
+            //     let visibilityLabel = null;
+            //
+            //     // resolve help text from drop-down options
+            //     if (this.type === 'select' &&
+            //         // eslint-disable-next-line no-prototype-builtins
+            //         this.hasOwnProperty('items')
+            //     ) {
+            //         this.items.forEach((item) => {
+            //             let label = typeof (item[0]) !== 'undefined' ? item[0] : null;
+            //             let value = typeof (item[1]) !== 'undefined' ? item[1] : null;
+            //             if (value !== null && value === this.getValue()) {
+            //                 visibilityLabel = label;
+            //             }
+            //         });
+            //
+            //         // resolve default visibility
+            //         if (visibilityLabel === null) {
+            //             visibilityLabel = this.getValue();
+            //         }
+            //
+            //         if (visibilityLabel !== null) {
+            //             /** @var {HTMLCollection} children */
+            //             let children = visibilityElement.children;
+            //
+            //             for (let i = 0; i < children.length; i++) {
+            //                 let visibilityUser = children.item(i);
+            //                 if (visibilityUser !== null &&
+            //                     visibilityUser.classList.contains('cms-embed-visibility-user')
+            //                 ) {
+            //                     visibilityElement.removeChild(visibilityUser);
+            //                 }
+            //             }
+            //
+            //             let visibilityUser = document.createElement('div');
+            //             visibilityUser.innerHTML = visibilityLabel;
+            //             visibilityUser.classList.add('cms-embed-visibility-user');
+            //             visibilityElement.appendChild(visibilityUser);
+            //         }
+            //     }
+            // }
 
             // set cmsEmbed visibility for campaign from param value
             // @see CmsEmbedInterface::CAMPAIGN_PARAM_ID

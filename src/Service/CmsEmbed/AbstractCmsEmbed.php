@@ -26,13 +26,12 @@ abstract class AbstractCmsEmbed implements CmsEmbedInterface
     public const string HELP        = '';
     public const string PLACEHOLDER = 'cms-embed/placeholder.html.twig';
     public const bool ACTIVE        = true;
-    public const array PARAMS       = [];
 
     protected Environment $twig;
     protected TokenStorageInterface $tokenStorage;
 
     #[Required]
-    public function initDependencies(
+    public function init(
         Environment $twig,
         TokenStorageInterface $tokenStorage,
     ): void {
@@ -60,9 +59,9 @@ abstract class AbstractCmsEmbed implements CmsEmbedInterface
         return static::HELP;
     }
 
-    public function getParams(): array
+    public function getParams(array $context = []): array
     {
-        return static::PARAMS;
+        return $context;
     }
 
     private function resolvePlaceholderTemplate(): string

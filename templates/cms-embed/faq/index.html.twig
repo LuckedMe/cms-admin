@@ -1,0 +1,7 @@
+<faq
+    {%- block params -%}
+        {%- for param, value in params|default({}) -%}
+            {{ ' ' ~ param }}="{{ value }}"
+        {%- endfor -%}
+    {%- endblock -%}
+></faq>

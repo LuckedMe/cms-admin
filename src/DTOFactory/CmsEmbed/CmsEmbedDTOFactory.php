@@ -9,14 +9,14 @@ use App\DTO\CmsEmbed\CmsEmbedDTO;
 
 class CmsEmbedDTOFactory
 {
-    public function fromCmsEmbed(CmsEmbedInterface $cmsEmbed): CmsEmbedDTO
+    public function fromCmsEmbed(CmsEmbedInterface $cmsEmbed, array $context = []): CmsEmbedDTO
     {
         return new CmsEmbedDTO(
             $cmsEmbed->getId(),
             $cmsEmbed->getLabel(),
             $cmsEmbed->getHelp(),
             $cmsEmbed->getPlaceholder(),
-            $cmsEmbed->getParams(),
+            $cmsEmbed->getParams($context),
         );
     }
 }

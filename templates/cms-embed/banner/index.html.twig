@@ -1,1 +1,7 @@
-[[banner]]
+<banner
+    {%- block params -%}
+        {%- for param, value in params|default({}) -%}
+            {{ ' ' ~ param }}="{{ value }}"
+        {%- endfor -%}
+    {%- endblock -%}
+></banner>
