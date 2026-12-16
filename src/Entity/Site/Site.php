@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity\Site;
 
 use App\Entity\AbstractEntity;
+use App\Entity\Faq\Faq;
 use App\Entity\Page\Page;
 use App\Entity\Traits\ActiveEntityTrait;
 use App\Entity\Traits\DescriptionEntityTrait;
@@ -56,18 +57,23 @@ class Site extends AbstractEntity
     #[ORM\OneToMany(targetEntity: Banner::class, mappedBy: 'site', orphanRemoval: true)]
     private Collection $banners;
 
+    #[ORM\OneToMany(targetEntity: Faq::class, mappedBy: 'site', orphanRemoval: true)]
+    private Collection $faqs;
+
     public function __construct()
     {
         $this->pages   = new ArrayCollection();
         $this->users   = new ArrayCollection();
         $this->clients = new ArrayCollection();
         $this->banners = new ArrayCollection();
+        $this->faqs    = new ArrayCollection();
     }
 
     public function __toString(): string
     {
         $labels   = [];
         $labels[] = $this->getId() === null ? 'New Entity' : null;
+        $labels[] = $this->getTitle();
         $labels[] = $this->getDomain();
 
         return implode(' ', array_filter($labels));
@@ -228,6 +234,36 @@ class Site extends AbstractEntity
     {
         if ($this->clients->removeElement($client)) {
             $client->removeClient($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Faq>
+     */
+    public function getFaqs(): Collection
+    {
+        return $this->faqs;
+    }
+
+    public function addFaq(Faq $faq): static
+    {
+        if (!$this->faqs->contains($faq)) {
+            $this->faqs->add($faq);
+            $faq->setSite($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFaq(Faq $faq): static
+    {
+        if ($this->faqs->removeElement($faq)) {
+            // set the owning side to null (unless already changed)
+            if ($faq->getSite() === $this) {
+                $faq->setSite(null);
+            }
         }
 
         return $this;

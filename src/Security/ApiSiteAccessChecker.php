@@ -12,6 +12,7 @@ use App\Exception\Validation\EntityNotFoundException;
 use App\Repository\Site\SiteRepository;
 use App\Security\Authentication\ApiSiteLoginAuthenticator;
 use App\Security\UserProvider\RegularUserProvider;
+use Carbon\Carbon;
 use Lexik\Bundle\JWTAuthenticationBundle\Exception\InvalidTokenException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Uid\Uuid;
@@ -61,11 +62,22 @@ readonly class ApiSiteAccessChecker
             }
 
             // check the site exists
-            if (!$this->siteRepository->findOneActiveBySiteIdAndToken(Uuid::fromString($siteId), $token)) {
+            if (!$site = $this->siteRepository->findOneActiveBySiteIdAndToken(Uuid::fromString($siteId), $token)) {
                 throw new EntityNotFoundException(
                     $this->translator->trans(
                         id: 'SECURITY.SITE_NOT_FOUND',
                         parameters: ['%SITE%' => $siteId, '%TOKEN%' => $token],
+                        domain: 'security'
+                    )
+                );
+            }
+
+            // check the site is not ExpireAt
+            if ($site->getExpireAt() && $site->getExpireAt()->endOfDay() > Carbon::now()->endOfDay()) {
+                throw new AccessDeniedException(
+                    $this->translator->trans(
+                        id: 'SECURITY.SITE_EXPIRED',
+                        parameters: ['%SITE%' => (string) $site],
                         domain: 'security'
                     )
                 );

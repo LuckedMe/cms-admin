@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository\Faq;
+
+use App\Contract\Repository\FindByIdInterface;
+use App\Entity\Faq\Faq;
+use App\Repository\Traits\PositionRepositoryTrait;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
+
+/**
+ * @method Faq|null find($id, $lockMode = null, $lockVersion = null)
+ * @method Faq|null findOneBy(array $criteria, array $orderBy = null)
+ * @method Faq[]    findAll()
+ * @method Faq[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ */
+class FaqRepository extends ServiceEntityRepository implements FindByIdInterface
+{
+    use PositionRepositoryTrait;
+
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Faq::class);
+    }
+
+    public function findOneById(Uuid $id): ?Faq
+    {
+        return $this->find($id);
+    }
+}

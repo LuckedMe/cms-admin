@@ -30,7 +30,7 @@ abstract class AbstractAdmin extends BaseAbstractAdmin
 {
     protected const string CK_EDITOR_BASE_CONFIG = 'base-config';
     protected const string CK_EDITOR_CMS_CONFIG  = 'cms-config';
-    protected const int CK_EDITOR_CMS_HEIGHT     = 250;
+    protected const int CK_EDITOR_HEIGHT         = 250;
 
     protected Security $security;
     protected RouterInterface $routeGenerator;

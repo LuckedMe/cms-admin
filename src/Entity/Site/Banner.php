@@ -42,6 +42,18 @@ class Banner extends AbstractEntity implements LinkEntityInterface, Translatable
     use LinkEntityTrait;
     use ImageAltEntityTrait;
 
+    /**
+     * Not mapped: holds the locale the translatable fields are loaded/saved in.
+     */
+    #[Gedmo\Locale]
+    private ?string $locale = null;
+
+    /**
+     * @var Collection<int, BannerTranslation>
+     */
+    #[ORM\OneToMany(targetEntity: BannerTranslation::class, mappedBy: 'object', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $translations;
+
     /*
      * Translatable fields: redeclared from the traits above to add #[Gedmo\Translatable].
      * The attribute can't go on the traits themselves, they're shared with non-translatable entities.
@@ -54,18 +66,6 @@ class Banner extends AbstractEntity implements LinkEntityInterface, Translatable
     #[Gedmo\Translatable]
     #[ORM\Column(name: 'image_alt', type: Types::STRING, length: 255, nullable: true)]
     private ?string $imageAlt = null;
-
-    /**
-     * Not mapped: holds the locale the translatable fields are loaded/saved in.
-     */
-    #[Gedmo\Locale]
-    private ?string $locale = null;
-
-    /**
-     * @var Collection<int, BannerTranslation>
-     */
-    #[ORM\OneToMany(targetEntity: BannerTranslation::class, mappedBy: 'object', cascade: ['persist', 'remove'], orphanRemoval: true)]
-    private Collection $translations;
 
     #[ORM\ManyToOne(targetEntity: Site::class, inversedBy: 'banners')]
     #[ORM\JoinColumn(name: 'site_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]

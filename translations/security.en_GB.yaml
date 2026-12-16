@@ -3,3 +3,4 @@ SECURITY:
     HEADER_REQUIRED: 'The "%HEADER%" header is required'
     HEADER_INVALID: 'The "%HEADER%" header is invalid'
     SITE_NOT_FOUND: 'Invalid site id: "%SITE%" and site token: "%TOKEN%" credentials'
+    SITE_EXPIRED: 'Site "%SITE%" expired'

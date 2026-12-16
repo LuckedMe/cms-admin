@@ -82,6 +82,7 @@ MENU:
     SITE_PAGE_RELATED_ARTICLE: 'Related Articles'
     SITE_BANNER: 'Site Banners'
     SITE_CONTACT: 'Site Contacts'
+    SITE_FAQ: 'Site FAQs'
 
     SYSTEM_LOG: 'System Logs'
     CONTACT: 'Contacts'
@@ -264,7 +265,7 @@ SITE_ENTITY:
         REGISTRAR_EMAIL: 'E-mail used during the registration '
         REGISTRAR_NAME: ''
         REGISTERED_AT: ''
-        EXPIRE_AT: ''
+        EXPIRE_AT: 'Leave blank for no expiration, or set the date when the API key will stop working'
     ERROR:
         DOMAIN_INVALID: 'Domain "%DOMAIN%" is invalid'
         DOMAIN_TAKEN: 'Domain "%DOMAIN%" already used'
@@ -364,3 +365,23 @@ CONTACT_ENTITY:
     LABEL:
         SITE: 'Site'
         CONTEXT: 'Context'
+
+FAQ_ENTITY:
+    SECTION:
+        MAIN: 'Main'
+    LABEL:
+        TITLE: 'Title'
+        ITEMS: 'Faq Items'
+    HELP:
+        TITLE: ''
+        ITEMS: ''
+
+FAQ_ITEM_ENTITY:
+    SECTION:
+        MAIN: 'Main'
+    LABEL:
+        TITLE: 'Title'
+        CONTENT: 'Content'
+    HELP:
+        TITLE: ''
+        CONTENT: ''

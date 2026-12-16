@@ -55,6 +55,19 @@ abstract class AbstractPage extends AbstractEntity implements SluggableInterface
     use RedirectEntityTrait;
     use CodeBlockEntityTrait;
 
+    /**
+     * Not mapped: holds the locale the translatable fields are loaded/saved in.
+     * Protected, not private: Gedmo resolves it via the subclass (Page, Article) reflection.
+     */
+    #[Gedmo\Locale]
+    protected ?string $locale = null;
+
+    /**
+     * @var Collection<int, PageTranslation>
+     */
+    #[ORM\OneToMany(targetEntity: PageTranslation::class, mappedBy: 'object', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $translations;
+
     /*
      * Translatable fields: redeclared from the traits above to add #[Gedmo\Translatable].
      * The attribute can't go on the traits themselves, they're shared with non-translatable entities.
@@ -100,19 +113,6 @@ abstract class AbstractPage extends AbstractEntity implements SluggableInterface
     #[Gedmo\Translatable]
     #[ORM\Column(name: 'og_description', type: Types::TEXT, nullable: true)]
     protected ?string $ogDescription = null;
-
-    /**
-     * Not mapped: holds the locale the translatable fields are loaded/saved in.
-     * Protected, not private: Gedmo resolves it via the subclass (Page, Article) reflection.
-     */
-    #[Gedmo\Locale]
-    protected ?string $locale = null;
-
-    /**
-     * @var Collection<int, PageTranslation>
-     */
-    #[ORM\OneToMany(targetEntity: PageTranslation::class, mappedBy: 'object', cascade: ['persist', 'remove'], orphanRemoval: true)]
-    private Collection $translations;
 
     #[ORM\Column(name: 'homepage', type: Types::BOOLEAN, nullable: false, options: ['default' => false])]
     private bool $homepage = false;

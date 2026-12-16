@@ -11,7 +11,7 @@ use Gedmo\Translatable\Entity\MappedSuperclass\AbstractPersonalTranslation;
 /**
  * Stores translatable fields of Banner for all locales except the default one.
  */
-#[ORM\Table(name: 'banner_translations')]
+#[ORM\Table(name: 'site_banner_translations')]
 #[ORM\UniqueConstraint(name: 'uniq_locale_object_field', columns: ['locale', 'object_id', 'field'])]
 #[ORM\Entity(repositoryClass: BannerTranslationRepository::class)]
 class BannerTranslation extends AbstractPersonalTranslation

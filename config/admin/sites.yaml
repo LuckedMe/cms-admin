@@ -14,6 +14,7 @@ services:
             - [ addChild,               [ '@admin.site.navigation.main', 'site' ] ]
             - [ addChild,               [ '@admin.site.page', 'site' ] ]
             - [ addChild,               [ '@admin.site.article', 'site' ] ]
+            - [ addChild,               [ '@admin.site.faq', 'site' ] ]
             - [ addChild,               [ '@admin.site.banner', 'site' ] ]
             - [ addChild,               [ '@admin.site.contact', 'site' ] ]
 
@@ -166,4 +167,33 @@ services:
               manager_type: orm
               group: MENU_GROUP.SITE
               label: MENU.SITE_CONTACT
+              show_in_dashboard: false
+
+
+    admin.site.faq:
+        class: 'App\Admin\Site\Faq\FaqAdmin'
+        calls:
+            - [ setBaseRouteName,       [ 'admin.site.faq' ] ]
+            - [ setBaseRoutePattern,    [ 'site-faq' ] ]
+        tags:
+            - name: sonata.admin
+              model_class: 'App\Entity\Faq\Faq'
+              controller: 'App\Controller\Admin\Site\FaqCrudController'
+              manager_type: orm
+              group: MENU_GROUP.SITE
+              label: MENU.SITE_FAQ
+              show_in_dashboard: false
+
+    admin.site.faq,item.inline:
+        class: 'App\Admin\Site\Faq\FaqItemInlineAdmin'
+        calls:
+            - [ setBaseRouteName,       [ 'admin.site.faq,item.inline' ] ]
+            - [ setBaseRoutePattern,    [ 'site-faq-inline' ] ]
+        tags:
+            - name: sonata.admin
+              model_class: 'App\Entity\Faq\FaqItem'
+              controller: 'App\Controller\Admin\Site\FaqItemCrudController'
+              manager_type: orm
+              group: MENU_GROUP.SITE-FAQ
+              label: MENU.SITE_FAQ
               show_in_dashboard: false

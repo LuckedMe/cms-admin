@@ -17,6 +17,7 @@ use function implode;
 #[ORM\Index(name: 'fk_page_id', columns: ['page_id'])]
 #[ORM\Index(name: 'fk_article_id', columns: ['article_id'])]
 #[ORM\Index(name: 'idx_active', columns: ['active'])]
+#[ORM\Index(name: 'idx_position', columns: ['position'])]
 #[ORM\Entity(repositoryClass: PageRelatedArticleRepository::class)]
 class PageRelatedArticle extends AbstractEntity
 {

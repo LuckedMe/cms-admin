@@ -22,9 +22,10 @@ use Gedmo\Translatable\Translatable;
 
 #[ORM\Table(name: 'navigations')]
 #[ORM\Index(name: 'idx_parent_id', columns: ['parent_id'])]
+#[ORM\Index(name: 'idx_active', columns: ['active'])]
+#[ORM\Index(name: 'idx_position', columns: ['position'])]
 #[ORM\Index(name: 'fk_link_page', columns: ['link_page_id'])]
 #[ORM\Index(name: 'fk_link_article', columns: ['link_article_id'])]
-#[ORM\Index(name: 'idx_active', columns: ['active'])]
 #[ORM\Index(name: 'fk_site_id', columns: ['site_id'])]
 #[ORM\InheritanceType('SINGLE_TABLE')]
 #[ORM\DiscriminatorColumn(name: 'entity', type: Types::STRING)]
@@ -40,15 +41,6 @@ abstract class AbstractNavigation extends AbstractEntity implements LinkEntityIn
     use LinkEntityTrait;
     use PositionEntityTrait;
 
-    /*
-     * Translatable fields: redeclared from the traits above to add #[Gedmo\Translatable].
-     * The attribute can't go on the traits themselves, they're shared with non-translatable entities.
-     */
-
-    #[Gedmo\Translatable]
-    #[ORM\Column(name: 'title', type: Types::STRING, length: 255, nullable: true)]
-    private ?string $title = null;
-
     /**
      * Not mapped: holds the locale the translatable fields are loaded/saved in.
      * Protected, not private: Gedmo resolves it via the subclass (MainNavigation) reflection.
@@ -61,6 +53,15 @@ abstract class AbstractNavigation extends AbstractEntity implements LinkEntityIn
      */
     #[ORM\OneToMany(targetEntity: NavigationTranslation::class, mappedBy: 'object', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $translations;
+
+    /*
+     * Translatable fields: redeclared from the traits above to add #[Gedmo\Translatable].
+     * The attribute can't go on the traits themselves, they're shared with non-translatable entities.
+     */
+
+    #[Gedmo\Translatable]
+    #[ORM\Column(name: 'title', type: Types::STRING, length: 255, nullable: true)]
+    private ?string $title = null;
 
     // todo: check ability to remove $type looks like it is not used
     #[ORM\Column(name: 'type', type: Types::STRING, length: 255, nullable: true, enumType: NavigationType::class, options: ['default' => NavigationType::Main->value])]
