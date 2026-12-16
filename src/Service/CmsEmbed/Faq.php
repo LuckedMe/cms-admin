@@ -8,9 +8,12 @@ use App\Repository\Faq\FaqRepository;
 use App\Repository\Site\SiteRepository;
 use Symfony\Component\Uid\Uuid;
 
+use function array_filter;
 use function array_merge;
 use function array_multisort;
 use function htmlspecialchars;
+use function implode;
+use function trim;
 
 use const SORT_ASC;
 use const SORT_STRING;
@@ -42,8 +45,13 @@ class Faq extends AbstractCmsEmbed
 
         if ($site) {
             foreach ($this->faqRepository->findAllBySiteId($siteId) as $faq) {
-                $items[]  = [$faq->getAdminTitle(), (string) $faq->getId()];
-                $labels[] = $faq->getAdminTitle();
+                $rows   = [];
+                $rows[] = trim($faq->getAdminTitle());
+                $rows[] = $faq->getTitle() ? '(' . trim($faq->getTitle()) . ')' : '';
+                $label  = implode(' ', array_filter($rows));
+
+                $items[]  = [$label, (string) $faq->getId()];
+                $labels[] = $label;
             }
 
             // sort by label
