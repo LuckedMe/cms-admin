@@ -16,6 +16,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -31,6 +32,13 @@ class GetSitemapController extends AbstractController
         methods: ['GET']
     )]
     #[OA\Parameter(ref: '#/components/parameters/accept_language')]
+    // custom
+    #[OA\Parameter(
+        name: 'is_flat',
+        in: 'query',
+        required: false,
+        schema: new OA\Schema(type: 'bool', default: false),
+    )]
     #[OA\Response(ref: '#/components/responses/error', response: Response::HTTP_UNPROCESSABLE_ENTITY)]
     #[OA\Response(ref: '#/components/responses/invalid_json', response: Response::HTTP_BAD_REQUEST)]
     #[OA\Response(ref: '#/components/responses/invalid_credentials', response: Response::HTTP_UNAUTHORIZED)]
@@ -53,17 +61,20 @@ class GetSitemapController extends AbstractController
         Request $httpRequest,
         #[CurrentUser] ApiSiteUser $user,
         MessageBusHandler $messageBusHandler,
+        #[MapQueryParameter(name: 'is_flat')] ?bool $isFlat = null,
     ): JsonResponse {
-        /** @var SitemapCollectionDTO $dto */
-        $dto = $messageBusHandler->handleQuery(new GetSitemapCollectionQuery(user: $user));
+        $logId = Uuid::v7();
 
         if ($user->isApiLogEnabled) {
-            $logger->debug('api.site.sitemap.collection', $logger::contextFromRequest($httpRequest, [
-                'siteId'   => $user->siteId,
-                'request'  => $httpRequest->query->all(),
-                'response' => $dto,
-                'payload'  => $user,
-            ]));
+            $context = ['siteId' => $user->siteId, 'request' => $httpRequest->query->all(), 'payload' => $user];
+            $logger->debug('api.site.sitemap.collection', $logger::contextFromRequest($httpRequest, $context, $logId));
+        }
+
+        /** @var SitemapCollectionDTO $dto */
+        $dto = $messageBusHandler->handleQuery(new GetSitemapCollectionQuery(user: $user, isFlat: $isFlat));
+
+        if ($user->isApiLogEnabled) {
+            $logger->update($logId, ['response' => $dto]);
         }
 
         return $this->json(

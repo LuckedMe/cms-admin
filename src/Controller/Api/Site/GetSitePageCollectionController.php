@@ -90,6 +90,13 @@ class GetSitePageCollectionController extends AbstractController
         GetSitePageCollectionRequest $request,
         LocaleSwitcher $localeSwitcher,
     ): JsonResponse {
+        $logId = Uuid::v7();
+
+        if ($user->isApiLogEnabled) {
+            $context = ['siteId' => $user->siteId, 'request' => $httpRequest->query->all(), 'payload' => $user];
+            $logger->debug('aapi.site.page.collection', $logger::contextFromRequest($httpRequest, $context, $logId));
+        }
+
         $dto = $messageBusHandler->handleQuery(
             new GetSitePageCollectionQuery(
                 user: $user,
@@ -100,12 +107,7 @@ class GetSitePageCollectionController extends AbstractController
             ));
 
         if ($user->isApiLogEnabled) {
-            $logger->debug('api.site.page.collection', $logger::contextFromRequest($httpRequest, [
-                'siteId'   => $user->siteId,
-                'request'  => $request,
-                'response' => $dto,
-                'payload'  => $user,
-            ]));
+            $logger->update($logId, ['response' => $dto]);
         }
 
         return $this->json(

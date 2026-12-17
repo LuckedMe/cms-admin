@@ -14,6 +14,7 @@ readonly class GetSitemapCollectionQuery
 {
     public function __construct(
         public ApiSiteUser $user,
+        public ?bool $isFlat = null,
     ) {
     }
 }

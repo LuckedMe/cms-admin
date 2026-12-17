@@ -58,16 +58,18 @@ class GetSiteFaqDetailsController extends AbstractController
         #[CurrentUser] ApiSiteUser $user,
         MessageBusHandler $messageBusHandler,
     ): JsonResponse {
+        $logId = Uuid::v7();
+
+        if ($user->isApiLogEnabled) {
+            $context = ['siteId' => $user->siteId, 'request' => $httpRequest->query->all(), 'payload' => $user];
+            $logger->debug('api.site.faq.details', $logger::contextFromRequest($httpRequest, $context, $logId));
+        }
+
         /** @var FaqDTO $dto */
         $dto = $messageBusHandler->handleQuery(new GetSiteFaqDetailsQuery(user: $user, faqId: $faqId));
 
         if ($user->isApiLogEnabled) {
-            $logger->debug('api.site.faq.details', $logger::contextFromRequest($httpRequest, [
-                'siteId'   => $user->siteId,
-                'request'  => $httpRequest->query->all(),
-                'response' => $dto,
-                'payload'  => $user,
-            ]));
+            $logger->update($logId, ['response' => $dto]);
         }
 
         return $this->json(

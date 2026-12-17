@@ -1,7 +1,8 @@
-GET https://cms-admin.local/api/sites/{{site.id}}/sitemap
+GET https://cms-admin.local/api/sites/{{site.id}}/sitemap?is_flat=true
 Accept: application/json
-Accept-Language: en_GB
 Content-Type: application/json
+Accept-Language: en_GB
+#Accept-Language: uk_UA
 Authorization: Bearer {{token}}
 
 {

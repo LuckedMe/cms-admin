@@ -31,11 +31,11 @@ class Log extends AbstractEntity
     #[ORM\Column(name: 'url', type: Types::STRING, length: 255, nullable: true)]
     private ?string $url = null;
 
-    #[ORM\Column(name: 'request', type: Types::TEXT, length: 65535, nullable: true)]
-    private ?string $request = null;
-
     #[ORM\Column(name: 'headers', type: Types::TEXT, length: 65535, nullable: true)]
     private ?string $headers = null;
+
+    #[ORM\Column(name: 'request', type: Types::TEXT, length: 65535, nullable: true)]
+    private ?string $request = null;
 
     #[ORM\Column(name: 'response', type: Types::TEXT, length: 65535, nullable: true)]
     private ?string $response = null;
@@ -93,18 +93,6 @@ class Log extends AbstractEntity
         return $this;
     }
 
-    public function getRequest(): ?string
-    {
-        return $this->request;
-    }
-
-    public function setRequest(?string $request): static
-    {
-        $this->request = $request;
-
-        return $this;
-    }
-
     public function getHeaders(): ?string
     {
         return $this->headers;
@@ -113,6 +101,18 @@ class Log extends AbstractEntity
     public function setHeaders(?string $headers): static
     {
         $this->headers = $headers;
+
+        return $this;
+    }
+
+    public function getRequest(): ?string
+    {
+        return $this->request;
+    }
+
+    public function setRequest(?string $request): static
+    {
+        $this->request = $request;
 
         return $this;
     }

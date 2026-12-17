@@ -9,6 +9,7 @@ use Psr\Log\LoggerInterface;
 use Stringable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Uid\Uuid;
 
 use function call_user_func_array;
 use function method_exists;
@@ -27,18 +28,10 @@ use function sprintf;
  */
 readonly class AppLogger
 {
-    public const string CONTEXT_SITE_ID  = 'site_id';
-    public const string CONTEXT_METHOD   = 'method';
-    public const string CONTEXT_URL      = 'url';
-    public const string CONTEXT_REQUEST  = 'request';
-    public const string CONTEXT_HEADERS  = 'headers';
-    public const string CONTEXT_RESPONSE = 'response';
-    public const string CONTEXT_CONTENT  = 'content';
-    public const string CONTEXT_PAYLOAD  = 'payload';
-
     public function __construct(
         #[Autowire(service: 'monolog.logger.app.db')]
         private LoggerInterface $logger,
+        private MonologDbHandler $dbHandler,
     ) {
     }
 
@@ -51,17 +44,29 @@ readonly class AppLogger
         throw new BadMethodCallException(sprintf('Method "%s" is not defined in "%s"', $name, static::class));
     }
 
-    public static function contextFromRequest(Request $request, array $context = []): array
+    /**
+     * @param array<string, mixed> $fields column name => value; see MonologDbHandler::UPDATABLE_COLUMNS
+     */
+    public function update(Uuid $id, array $fields): void
+    {
+        $this->dbHandler->update($id, $fields);
+    }
+
+    /**
+     * Pass $logId only when the row has to be updated later; without it the ID is generated on write.
+     */
+    public static function contextFromRequest(Request $request, array $context = [], ?Uuid $logId = null): array
     {
         return [
-            'siteId'   => $context[self::CONTEXT_SITE_ID] ?? $context['siteId'] ?? null,
-            'method'   => $context[self::CONTEXT_METHOD] ?? $request->getMethod(),
-            'url'      => $context[self::CONTEXT_URL] ?? $request->getRequestUri(),
-            'request'  => $context[self::CONTEXT_REQUEST] ?? null,
-            'headers'  => $context[self::CONTEXT_HEADERS] ?? null,
-            'response' => $context[self::CONTEXT_RESPONSE] ?? null,
-            'content'  => $context[self::CONTEXT_CONTENT] ?? null,
-            'payload'  => $context[self::CONTEXT_PAYLOAD] ?? null,
+            'id'       => $logId,
+            'siteId'   => $context[MonologDbHandler::CONTEXT_SITE_ID] ?? $context['siteId'] ?? null,
+            'method'   => $context[MonologDbHandler::CONTEXT_METHOD] ?? $request->getMethod(),
+            'url'      => $context[MonologDbHandler::CONTEXT_URL] ?? $request->getRequestUri(),
+            'request'  => $context[MonologDbHandler::CONTEXT_REQUEST] ?? null,
+            'headers'  => $context[MonologDbHandler::CONTEXT_HEADERS] ?? null,
+            'response' => $context[MonologDbHandler::CONTEXT_RESPONSE] ?? null,
+            'content'  => $context[MonologDbHandler::CONTEXT_CONTENT] ?? null,
+            'payload'  => $context[MonologDbHandler::CONTEXT_PAYLOAD] ?? null,
         ];
     }
 }

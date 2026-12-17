@@ -20,21 +20,6 @@
 
         <div style="max-height: 200px; overflow-y: auto; white-space: nowrap;">
             <table width="100%" border="0" cellpadding="5" cellspacing="5">
-                {% if object.request %}
-                    <tr>
-                        <td valign="top"><strong>{{ 'LOG_ENTITY.LABEL.REQUEST'|trans({}, 'admin-messages') }}:</strong>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td style="max-width: 300px; overflow-wrap: break-word; white-space: normal;">
-                            {{ object.request|striptags|nl2br }}
-                        </td>
-                    </tr>
-                    <tr style="height: 10px">
-                        <td></td>
-                    </tr>
-                {% endif %}
-
                 {% if object.headers %}
                     <tr>
                         <td valign="top"><strong>{{ 'LOG_ENTITY.LABEL.HEADERS'|trans({}, 'admin-messages') }}:</strong>
@@ -43,6 +28,21 @@
                     <tr>
                         <td style="max-width: 300px; overflow-wrap: break-word; white-space: normal;">
                             {{ object.headers|striptags|nl2br }}
+                        </td>
+                    </tr>
+                    <tr style="height: 10px">
+                        <td></td>
+                    </tr>
+                {% endif %}
+
+                {% if object.request %}
+                    <tr>
+                        <td valign="top"><strong>{{ 'LOG_ENTITY.LABEL.REQUEST'|trans({}, 'admin-messages') }}:</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="max-width: 300px; overflow-wrap: break-word; white-space: normal;">
+                            {{ object.request|striptags|nl2br }}
                         </td>
                     </tr>
                     <tr style="height: 10px">
