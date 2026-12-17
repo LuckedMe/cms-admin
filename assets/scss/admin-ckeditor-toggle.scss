@@ -1,0 +1,25 @@
+// collapsible CKEditor fields, see templates/admin/Form/ckeditor.toggle.html.twig
+.toggle-expanded {
+    > label {
+        cursor: pointer;
+
+        &::before {
+            content: '\25BE'; // ▾
+            display: inline-block;
+            width: 1.2em;
+        }
+    }
+
+    &.is-collapsed {
+        > label::before {
+            content: '\25B8'; // ▸
+        }
+
+        // not display: none, so that CKEditor still initialises with the right width
+        > .sonata-ba-field {
+            height: 0;
+            overflow: hidden;
+            visibility: hidden;
+        }
+    }
+}

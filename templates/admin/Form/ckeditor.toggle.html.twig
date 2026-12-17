@@ -1,0 +1,28 @@
+{#
+    Makes every CKEditorType field collapsible by its label: closed when empty, open when filled.
+    Turn it off per field with 'attr' => ['class' => 'toggle-expanded-off'].
+#}
+{% block ckeditor_row %}
+    {% if 'toggle-expanded-off' not in (attr.class|default('')) %}
+        {% set expanded = value|default('')|trim is not empty or errors|length > 0 %}
+        {% set row_attr = row_attr|merge({
+            class: (row_attr.class|default('') ~ ' toggle-expanded' ~ (expanded ? '' : ' is-collapsed'))|trim,
+        }) %}
+    {% endif %}
+
+    {{- block('form_row') -}}
+{% endblock ckeditor_row %}
+
+{# the label is rendered on its own, so the row block can't pass attributes to it #}
+{% block ckeditor_label %}
+    {% if 'toggle-expanded-off' not in (attr.class|default('')) %}
+        {% set expanded = value|default('')|trim is not empty or errors|length > 0 %}
+        {% set label_attr = label_attr|merge({
+            role: 'button',
+            tabindex: '0',
+            'aria-expanded': expanded ? 'true' : 'false',
+        }) %}
+    {% endif %}
+
+    {{- block('form_label') -}}
+{% endblock ckeditor_label %}

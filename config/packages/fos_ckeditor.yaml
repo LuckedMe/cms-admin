@@ -113,3 +113,4 @@ fos_ck_editor:
 twig:
     form_themes:
         - '@FOSCKEditor/Form/ckeditor_widget.html.twig'
+        - 'admin/Form/ckeditor.toggle.html.twig'

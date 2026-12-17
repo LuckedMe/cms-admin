@@ -4,6 +4,7 @@
 {% block stylesheets %}
     {{ parent() }}
     {{ encore_entry_link_tags('css/admin') }}
+    {{ encore_entry_link_tags('css/admin-ckeditor-toggle') }}
 {% endblock %}
 
 {% block html_attributes %}
@@ -50,6 +51,19 @@
                 if (form.length === 1) {
                     form.find('button[type=submit]').click();
                 }
+            });
+
+            // toggle CKEditor fields by their label, delegated to cover inline rows added later
+            $(document).on('click keydown', '.toggle-expanded > label', function (event) {
+                if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') {
+                    return;
+                }
+
+                // keeps the label from focusing the textarea and Space from scrolling the page
+                event.preventDefault();
+
+                const collapsed = $(this).parent().toggleClass('is-collapsed').hasClass('is-collapsed');
+                $(this).attr('aria-expanded', String(!collapsed));
             });
         });
     </script>
