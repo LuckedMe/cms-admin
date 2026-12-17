@@ -50,14 +50,14 @@ class SiteSettingsAdmin extends AbstractAdmin
 
     protected function configureFormFields(FormMapper $form): void
     {
-        $this->configureFormSectionSender($form);
         $this->configureFormSectionCodeBlock($form);
+        $this->configureFormSectionSender($form);
     }
 
     private function configureFormSectionSender(FormMapper $form): void
     {
         $title = $this->transLocaleTitle('SITE_SETTINGS_ENTITY.SECTION.SENDER');
-        $form->with($title, ['label' => $title]);
+        $form->with($title, ['label' => $title, 'class' => 'col-md-3']);
 
         $this->configureFormFieldActive(
             $form,
@@ -115,7 +115,7 @@ class SiteSettingsAdmin extends AbstractAdmin
             'SITE_SETTINGS_ENTITY.HELP.CODE_BLOCK_HEADER',
             false,
             self::CODE_BLOCK_ROWS,
-            ['attr' => ['class' => self::CLASS_TOGGLE_EXPANDED_ON]],
+            ['attr' => ['class' => self::CLASS_TOGGLE_EXPANDED_OFF]],
         );
 
         $this->configureFormFieldTextarea(
@@ -135,7 +135,7 @@ class SiteSettingsAdmin extends AbstractAdmin
             'SITE_SETTINGS_ENTITY.HELP.CODE_BLOCK_BOTTOM',
             false,
             self::CODE_BLOCK_ROWS,
-            ['attr' => ['class' => self::CLASS_TOGGLE_EXPANDED_ON]],
+            ['attr' => ['class' => self::CLASS_TOGGLE_EXPANDED_OFF]],
         );
 
         $form->end();
