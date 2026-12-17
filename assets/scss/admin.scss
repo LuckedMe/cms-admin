@@ -51,6 +51,13 @@ th.sonata-ba-list-field-header-actions {
     text-align: center;
 }
 
+// edit and delete buttons, see templates/admin/CRUD/list__action.html.twig
+.sonata-ba-list-field-actions > .btn-group {
+    // full width lines: other buttons on top, edit and delete below, both starting at the left edge
+    display: flex;
+    flex-wrap: wrap;
+}
+
 .exit-btn {
     float: right;
     margin-top: 20px;

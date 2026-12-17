@@ -1,0 +1,22 @@
+{# overrides @SonataAdmin/CRUD/list__action.html.twig: edit and delete form their own line below the other buttons #}
+{% extends get_admin_template('base_list_field', admin.code) %}
+
+{% block field %}
+    {% set main_actions = ['edit', 'delete'] %}
+
+    <div class="btn-group">
+        {% for name, action in field_description.option('actions') %}
+            {% if name not in main_actions %}
+                {% include action.template %}
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="btn-group list-actions-main">
+        {% for name, action in field_description.option('actions') %}
+            {% if name in main_actions %}
+                {% include action.template %}
+            {% endif %}
+        {% endfor %}
+    </div>
+{% endblock %}

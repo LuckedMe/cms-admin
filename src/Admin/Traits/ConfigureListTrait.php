@@ -198,6 +198,7 @@ trait ConfigureListTrait
                     'actions'      => $actions,
                     'label'        => 'ADMIN.LABEL.ACTIONS',
                     'header_style' => $width ? 'width:' . $width . ';' : null,
+                    'template'     => 'admin/CRUD/list__action.html.twig',
                 ],
                 $options,
             )
