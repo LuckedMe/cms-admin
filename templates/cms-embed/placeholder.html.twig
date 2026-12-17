@@ -6,19 +6,19 @@
     {% set cmsEmbedId = null %}
 {% endif %}
 
-{%- block cms_embed -%}
+{% block cms_embed %}
     <div class="cms-embed {{ cmsEmbedId }}"
          data-cms-embed-id="{{ cmsEmbedId }}"
          contenteditable="false"
-        {%- block params -%}
+        {% block params %}
             {% if params is defined %}
                 {% for param in params %}
                     {{ ' data-%s=%s '|format(param.paramId, param.paramValue) }}
                 {% endfor %}
             {% endif %}
-        {%- endblock -%}
+        {% endblock %}
     >
-        {%- block placeholder -%}
+        {% block placeholder %}
             <div class="cms-embed-label">
                 {{ label|length > 0 ? label : cmsEmbedId }}
             </div>
@@ -40,6 +40,6 @@
             </div>
 
             {# <img src="{{ asset('assets/images/cms-embed/example-placeholder.png') }}" alt="Example Placeholder"> #}
-        {%- endblock -%}
+        {% endblock %}
     </div>
-{%- endblock -%}
+{% endblock %}
