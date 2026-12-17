@@ -32,6 +32,22 @@ class ContactAdmin extends AbstractAdmin
     {
         parent::configureRoutes($collection);
         $collection->remove('create');
+        // removed for all admins by the parent
+        $collection->add('export');
+    }
+
+    public function getExportFormats(): array
+    {
+        return ['csv'];
+    }
+
+    protected function configureExportFields(): array
+    {
+        return [
+            $this->trans('FIELD.CREATED_AT')             => 'createdAt',
+            $this->trans('CONTACT_ENTITY.LABEL.SITE')    => 'site.domain',
+            $this->trans('CONTACT_ENTITY.LABEL.CONTEXT') => 'contextAsText',
+        ];
     }
 
     protected function configureDatagridFilters(DatagridMapper $filter): void

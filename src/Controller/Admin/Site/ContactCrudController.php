@@ -12,6 +12,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ContactCrudController extends AbstractSiteRootCrudController
 {
+    /**
+     * Sonata has no pre-hook for the export, so the site access is checked here.
+     */
+    public function exportAction(Request $request): Response
+    {
+        return $this->preList($request) ?? parent::exportAction($request);
+    }
+
     protected function preList(Request $request): ?Response
     {
         $site = $this->resolveSiteFromRootRequest($request);

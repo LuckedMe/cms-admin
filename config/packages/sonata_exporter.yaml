@@ -1,0 +1,5 @@
+sonata_exporter:
+    writers:
+        csv:
+            # lets Excel read the file as UTF-8 (Cyrillic)
+            with_bom: true
