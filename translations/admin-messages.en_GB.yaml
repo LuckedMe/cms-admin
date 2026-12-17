@@ -368,7 +368,7 @@ CONTACT_ENTITY:
 
 FAQ_ENTITY:
     SECTION:
-        MAIN: 'Main'
+        MAIN: 'Main: %LOCALE%'
     LABEL:
         TITLE: 'Faq Title'
         SHOW_TITLE: 'Show Title'
@@ -380,7 +380,7 @@ FAQ_ENTITY:
 
 FAQ_ITEM_ENTITY:
     SECTION:
-        MAIN: 'Main'
+        MAIN: 'Main: %LOCALE%'
     LABEL:
         TITLE: 'Question'
         CONTENT: 'Answer'
