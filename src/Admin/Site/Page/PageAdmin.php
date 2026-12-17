@@ -142,8 +142,8 @@ class PageAdmin extends AbstractPageAdmin
         $this->configureFormSectionContent($form);
         $this->configureFormSectionSettings($form);
         $this->configureFormSectionSitemap($form);
-        $this->configureFormSectionSeo($form);
         $this->configureFormSectionRelatedArticles($form);
+        $this->configureFormSectionSeo($form);
         $this->configureFormSectionCodeBlock($form);
     }
 

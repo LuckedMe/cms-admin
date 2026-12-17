@@ -203,7 +203,7 @@ class AbstractPageAdmin extends AbstractAdmin
     protected function configureFormSectionSeo(FormMapper $form): void
     {
         $title = $this->transLocaleTitle('PAGE_ENTITY.SECTION.SEO');
-        $form->with($title, ['label' => $title, 'class' => 'col-md-3']);
+        $form->with($title, ['label' => $title, 'class' => 'col-md-9']);
 
         $form->add(
             'metaTitle',
@@ -356,6 +356,7 @@ class AbstractPageAdmin extends AbstractAdmin
             'PAGE_ENTITY.HELP.CODE_BLOCK',
             false,
             self::CODE_BLOCK_ROWS,
+            ['attr' => ['class' => self::CLASS_TOGGLE_EXPANDED_ON]],
         );
 
         $form->end();
