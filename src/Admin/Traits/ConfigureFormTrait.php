@@ -210,12 +210,14 @@ trait ConfigureFormTrait
         int $rows = 10,
         array $options = [],
     ): void {
+        // merged, so that a custom 'attr' (e.g. a class) keeps the rows
+        $options['attr'] = array_merge(['rows' => $rows], $options['attr'] ?? []);
+
         $form->add($name, TextareaType::class, array_merge(
             [
                 'label'              => $label,
                 'help'               => $help,
                 'required'           => $required,
-                'attr'               => ['rows' => $rows],
                 'translation_domain' => $this->getTranslationDomain(),
             ], $options
         ));

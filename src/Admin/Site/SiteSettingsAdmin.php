@@ -115,6 +115,7 @@ class SiteSettingsAdmin extends AbstractAdmin
             'SITE_SETTINGS_ENTITY.HELP.CODE_BLOCK_HEADER',
             false,
             self::CODE_BLOCK_ROWS,
+            ['attr' => ['class' => self::CLASS_TOGGLE_EXPANDED_ON]],
         );
 
         $this->configureFormFieldTextarea(
@@ -124,6 +125,7 @@ class SiteSettingsAdmin extends AbstractAdmin
             'SITE_SETTINGS_ENTITY.HELP.CODE_BLOCK_CONTENT',
             false,
             self::CODE_BLOCK_ROWS,
+            ['attr' => ['class' => self::CLASS_TOGGLE_EXPANDED_ON]],
         );
 
         $this->configureFormFieldTextarea(
@@ -133,6 +135,7 @@ class SiteSettingsAdmin extends AbstractAdmin
             'SITE_SETTINGS_ENTITY.HELP.CODE_BLOCK_BOTTOM',
             false,
             self::CODE_BLOCK_ROWS,
+            ['attr' => ['class' => self::CLASS_TOGGLE_EXPANDED_ON]],
         );
 
         $form->end();

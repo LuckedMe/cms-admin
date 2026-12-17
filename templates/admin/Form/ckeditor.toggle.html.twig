@@ -1,9 +1,30 @@
 {#
-    Makes every CKEditorType field collapsible by its label: closed when empty, open when filled.
-    Turn it off per field with 'attr' => ['class' => 'toggle-expanded-off'].
+    Collapsible fields: the label toggles the field, which starts closed when empty and open when filled.
+    CKEditorType: on by default, turn it off with 'attr' => ['class' => 'toggle-expanded-off'].
+    TextareaType: off by default, turn it on with 'attr' => ['class' => 'toggle-expanded-on'].
 #}
 {% block ckeditor_row %}
-    {% if 'toggle-expanded-off' not in (attr.class|default('')) %}
+    {% set toggle = 'toggle-expanded-off' not in (attr.class|default('')) %}
+    {{- block('toggle_expanded_row') -}}
+{% endblock ckeditor_row %}
+
+{% block ckeditor_label %}
+    {% set toggle = 'toggle-expanded-off' not in (attr.class|default('')) %}
+    {{- block('toggle_expanded_label') -}}
+{% endblock ckeditor_label %}
+
+{% block textarea_row %}
+    {% set toggle = 'toggle-expanded-on' in (attr.class|default('')) %}
+    {{- block('toggle_expanded_row') -}}
+{% endblock textarea_row %}
+
+{% block textarea_label %}
+    {% set toggle = 'toggle-expanded-on' in (attr.class|default('')) %}
+    {{- block('toggle_expanded_label') -}}
+{% endblock textarea_label %}
+
+{% block toggle_expanded_row %}
+    {% if toggle %}
         {% set expanded = value|default('')|trim is not empty or errors|length > 0 %}
         {% set row_attr = row_attr|merge({
             class: (row_attr.class|default('') ~ ' toggle-expanded' ~ (expanded ? '' : ' is-collapsed'))|trim,
@@ -11,11 +32,11 @@
     {% endif %}
 
     {{- block('form_row') -}}
-{% endblock ckeditor_row %}
+{% endblock toggle_expanded_row %}
 
 {# the label is rendered on its own, so the row block can't pass attributes to it #}
-{% block ckeditor_label %}
-    {% if 'toggle-expanded-off' not in (attr.class|default('')) %}
+{% block toggle_expanded_label %}
+    {% if toggle %}
         {% set expanded = value|default('')|trim is not empty or errors|length > 0 %}
         {% set label_attr = label_attr|merge({
             role: 'button',
@@ -25,4 +46,4 @@
     {% endif %}
 
     {{- block('form_label') -}}
-{% endblock ckeditor_label %}
+{% endblock toggle_expanded_label %}

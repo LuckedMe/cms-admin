@@ -14,9 +14,10 @@ Entity edit pages stack several tall CKEditor fields, most of them often empty. 
 - On by default for every `CKEditorType` field, including inline FAQ items.
 - Turn off per field with a CSS class:
   ```php
-  'attr' => ['class' => 'toggle-expanded-off'],
+  'attr' => ['class' => self::CLASS_TOGGLE_EXPANDED_OFF], // 'toggle-expanded-off'
   ```
-  No class is needed to turn it on. Other field types are not affected.
+  No class is needed to turn it on.
+- `TextareaType` fields are opt-in: `'attr' => ['class' => 'toggle-expanded-on']` (`self::CLASS_TOGGLE_EXPANDED_ON` in admins). Used by the three Site Settings code block fields. Other field types are not affected.
 - Empty means `null` or an empty/whitespace string after `trim`.
 - A field with validation errors renders open.
 - Clicking the label (or Enter/Space on it) toggles. State is not remembered after reload, and is not re-evaluated while typing.

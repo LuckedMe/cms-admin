@@ -39,6 +39,10 @@ abstract class AbstractAdmin extends BaseAbstractAdmin
     protected const int CK_EDITOR_HEIGHT_SUB_CONTENT = 250;
     protected const int CODE_BLOCK_ROWS              = 5;
 
+    // see templates/admin/Form/ckeditor.toggle.html.twig
+    protected const string CLASS_TOGGLE_EXPANDED_ON  = 'toggle-expanded-on';
+    protected const string CLASS_TOGGLE_EXPANDED_OFF = 'toggle-expanded-off';
+
     protected Security $security;
     protected RouterInterface $routeGenerator;
     protected TokenStorageInterface $tokenStorage;
