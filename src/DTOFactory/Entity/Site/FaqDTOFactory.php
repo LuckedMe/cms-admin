@@ -17,7 +17,7 @@ readonly class FaqDTOFactory
     ): FaqDTO {
         return new FaqDTO(
             id: $faq->getId(),
-            title: $faq->getTitle(),
+            title: $faq->isShowTitle() ? $faq->getTitle() : null,
             items: $context[self::CONTEXT_ITEMS] ?? [],
         );
     }
