@@ -46,11 +46,11 @@ class Faq extends AbstractCmsEmbed
         if ($site) {
             foreach ($this->faqRepository->findAllBySiteId($siteId) as $faq) {
                 $rows   = [];
-                $rows[] = trim($faq->getTitle());
-                $rows[] = $labels[] = !$this->isActive() ? '(inactive)' : null;
+                $rows[] = trim($faq->getTitle() ?? 'No Title');
+                $rows[] = !$this->isActive() ? '(inactive)' : null;
                 $label  = implode(' ', array_filter($rows));
 
-                $items[]  = [$label, (string) $faq->getId()];
+                $items[]  = [$label ?: (self::ID . ':: ' . (string) $faq->getId()), (string) $faq->getId()];
                 $labels[] = $label;
             }
 
