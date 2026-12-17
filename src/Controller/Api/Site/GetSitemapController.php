@@ -34,8 +34,9 @@ class GetSitemapController extends AbstractController
     #[OA\Parameter(ref: '#/components/parameters/accept_language')]
     // custom
     #[OA\Parameter(
-        name: 'is_flat',
+        name: 'is_tree',
         in: 'query',
+        description: 'Nest the related articles of a page in its "children"',
         required: false,
         schema: new OA\Schema(type: 'bool', default: false),
     )]
@@ -50,7 +51,7 @@ class GetSitemapController extends AbstractController
         content: new OA\JsonContent(
             ref: new Model(
                 type: SitemapCollectionDTO::class,
-                groups: ['sitemap_collection'],
+                groups: ['sitemap_collection', 'sitemap_tree'],
             )
         )
     )]
@@ -61,7 +62,7 @@ class GetSitemapController extends AbstractController
         Request $httpRequest,
         #[CurrentUser] ApiSiteUser $user,
         MessageBusHandler $messageBusHandler,
-        #[MapQueryParameter(name: 'is_flat')] ?bool $isFlat = null,
+        #[MapQueryParameter(name: 'is_tree')] ?bool $isTree = null,
     ): JsonResponse {
         $logId = Uuid::v7();
 
@@ -71,7 +72,7 @@ class GetSitemapController extends AbstractController
         }
 
         /** @var SitemapCollectionDTO $dto */
-        $dto = $messageBusHandler->handleQuery(new GetSitemapCollectionQuery(user: $user, isFlat: $isFlat));
+        $dto = $messageBusHandler->handleQuery(new GetSitemapCollectionQuery(user: $user, isTree: $isTree));
 
         if ($user->isApiLogEnabled) {
             $logger->update($logId, ['response' => $dto]);
@@ -79,7 +80,7 @@ class GetSitemapController extends AbstractController
 
         return $this->json(
             data: $dto,
-            context: ['groups' => ['sitemap_collection']]
+            context: ['groups' => $isTree ? ['sitemap_collection', 'sitemap_tree'] : ['sitemap_collection']]
         );
     }
 }

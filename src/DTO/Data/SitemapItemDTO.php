@@ -6,6 +6,7 @@ namespace App\DTO\Data;
 
 use App\DTOFactory\Data\SitemapDTOFactory;
 use Carbon\CarbonImmutable;
+use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Uid\Uuid;
@@ -37,6 +38,18 @@ readonly class SitemapItemDTO
 
         #[Groups(['sitemap_collection'])]
         public ?CarbonImmutable $updatedAt = null,
+
+        /** @var SitemapItemDTO[] returned only for the tree sitemap */
+        #[Groups(['sitemap_tree'])]
+        #[OA\Property(
+            type: 'array',
+            items: new OA\Items(
+                ref: new Model(
+                    type: self::class,
+                    groups: ['sitemap_collection', 'sitemap_tree'],
+                )),
+        )]
+        public array $children = [],
     ) {
     }
 }

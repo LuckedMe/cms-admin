@@ -9,7 +9,10 @@ use App\Entity\Page\AbstractPage;
 
 readonly class SitemapDTOFactory
 {
-    public function fromEntity(AbstractPage $page): SitemapItemDTO
+    /**
+     * @param SitemapItemDTO[] $children
+     */
+    public function fromEntity(AbstractPage $page, array $children = []): SitemapItemDTO
     {
         return new SitemapItemDTO(
             $page->getId(),
@@ -18,7 +21,8 @@ readonly class SitemapDTOFactory
             $page->isIndexed(),
             $page->getSitemapChangeFrequency(),
             $page->getSitemapPriority(),
-            $page->getUpdatedAt() ?? $page->getCreatedAt()
+            $page->getUpdatedAt() ?? $page->getCreatedAt(),
+            $children
         );
     }
 }

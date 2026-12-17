@@ -19,7 +19,7 @@ readonly class SitemapCollectionDTO
             items: new OA\Items(
                 ref: new Model(
                     type: SitemapItemDTO::class,
-                    groups: ['sitemap_collection'],
+                    groups: ['sitemap_collection', 'sitemap_tree'],
                 )),
         )]
         public array $items,

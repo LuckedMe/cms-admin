@@ -51,6 +51,21 @@ class PageRelatedArticleRepository extends ServiceEntityRepository implements Fi
         return $qb->getQuery()->getResult();
     }
 
+    /**
+     * @return array<int, PageRelatedArticle>
+     */
+    public function findAllActiveBySiteId(Uuid $siteId): array
+    {
+        return $this->createQueryBuilder('ra')
+            ->join('ra.page', 'p', Join::WITH, 'p.site = :siteId')
+            ->where('ra.active = :active')
+            ->orderBy('ra.position', 'ASC')
+            ->setParameter('siteId', $siteId->toBinary())
+            ->setParameter('active', true)
+            ->getQuery()
+            ->getResult();
+    }
+
     public function getMaximumPositionForActiveItemsByPageId(Uuid $pageId): int
     {
         try {
