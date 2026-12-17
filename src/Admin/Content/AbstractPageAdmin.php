@@ -167,7 +167,7 @@ class AbstractPageAdmin extends AbstractAdmin
                 'help'        => 'PAGE_ENTITY.HELP.DESCRIPTION',
                 'config_name' => self::CK_EDITOR_CMS_CONFIG,
                 'trim'        => true,
-                'config'      => ['height' => self::CK_EDITOR_HEIGHT],
+                'config'      => ['height' => self::CK_EDITOR_HEIGHT_DESCRIPTION],
             ],
         );
 
@@ -180,7 +180,7 @@ class AbstractPageAdmin extends AbstractAdmin
                 'help'        => 'PAGE_ENTITY.HELP.CONTENT',
                 'config_name' => self::CK_EDITOR_CMS_CONFIG,
                 'trim'        => true,
-                'config'      => ['height' => self::CK_EDITOR_HEIGHT],
+                'config'      => ['height' => self::CK_EDITOR_HEIGHT_CONTENT],
             ],
         );
 
@@ -193,7 +193,7 @@ class AbstractPageAdmin extends AbstractAdmin
                 'help'        => 'PAGE_ENTITY.HELP.SUB_CONTENT',
                 'config_name' => self::CK_EDITOR_CMS_CONFIG,
                 'trim'        => true,
-                'config'      => ['height' => self::CK_EDITOR_HEIGHT],
+                'config'      => ['height' => self::CK_EDITOR_HEIGHT_SUB_CONTENT],
             ],
         );
 
