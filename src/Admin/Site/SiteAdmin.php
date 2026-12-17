@@ -99,7 +99,7 @@ class SiteAdmin extends AbstractAdmin
 
         $this->configureListFieldText(
             $list,
-            'domain_virtual',
+            'virtual_domain',
             'SITE_ENTITY.LABEL.DOMAIN',
             [
                 'virtual_field' => true,
@@ -133,7 +133,7 @@ class SiteAdmin extends AbstractAdmin
 
         $this->configureListFieldText(
             $list,
-            'domain_details_virtual',
+            'virtual_domain_details',
             'SITE_ENTITY.LABEL.DOMAIN_DETAILS',
             [
                 'virtual_field' => true,
@@ -144,7 +144,7 @@ class SiteAdmin extends AbstractAdmin
 
         $this->configureListFieldText(
             $list,
-            'settings_virtual',
+            'virtual_settings',
             'SITE_ENTITY.LABEL.SETTINGS',
             [
                 'virtual_field' => true,

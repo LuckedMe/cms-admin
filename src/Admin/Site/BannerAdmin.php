@@ -52,7 +52,7 @@ class BannerAdmin extends AbstractAdmin
 
         $this->configureListFieldText(
             $list,
-            'banner_image_virtual',
+            'virtual_banner_image',
             'BANNER_ENTITY.LABEL.BANNER',
             [
                 'virtual_field' => true,

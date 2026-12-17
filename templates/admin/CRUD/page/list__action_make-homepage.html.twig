@@ -3,6 +3,9 @@
 {# @var \App\Entity\Page\Page object #}
 
 {% block field %}
+    {# homepage yes/no, followed by the button for the other pages #}
+    {% include '@SonataAdmin/CRUD/display_boolean.html.twig' with {value: object.homepage} only %}
+
     {% if not object.homepage and admin.hasAccess('make-homepage', object) and admin.hasRoute('make-homepage') %}
         {% set button_content = sonata_config.getOption('list_action_button_content') %}
         <a

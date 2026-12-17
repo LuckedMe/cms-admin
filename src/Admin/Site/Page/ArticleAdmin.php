@@ -43,7 +43,7 @@ class ArticleAdmin extends AbstractPageAdmin
     {
         $this->configureListFieldText(
             $list,
-            'article_image_virtual',
+            'virtual_article_image',
             'ARTICLE_ENTITY.LABEL.IMAGE',
             [
                 'virtual_field' => true,

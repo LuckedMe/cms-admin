@@ -185,7 +185,7 @@ PAGE_ENTITY:
         INDEXED: 'Should be Indexed by Search Engines?'
         CHANGE_FREQUENCY: 'How Often Content is Updated?'
         PRIORITY: 'Importance Compared to Other Pages'
-        HOMEPAGE: 'Homepage'
+        IS_HOMEPAGE: 'Is Homepage?'
         MAKE_HOMEPAGE: 'Make Homepage'
         SOURCE: 'Sources'
         RELATED_ARTICLE_TITLE: 'Related Articles Title'

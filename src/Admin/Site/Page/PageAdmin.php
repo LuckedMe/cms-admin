@@ -53,28 +53,17 @@ class PageAdmin extends AbstractPageAdmin
             options: ['template' => 'admin/CRUD/page/list__active.html.twig'],
         );
 
-        $this->configureListFieldEnum(
-            $list,
-            'homepage',
-            'PAGE_ENTITY.LABEL.HOMEPAGE',
-            [
-                'template'     => 'admin/CRUD/page/list__homepage_boolean.html.twig',
-                'header_style' => 'width:100px;',
-            ],
-        );
-
         $this->configureListFieldChangedAt($list);
 
-        $this->configureListFieldText(
+        $this->configureListFieldEnum(
             $list,
-            'makeHomepage',
-            'PAGE_ENTITY.LABEL.MAKE_HOMEPAGE',
+            'virtual_is_homepage',
+            'PAGE_ENTITY.LABEL.IS_HOMEPAGE',
             [
                 'virtual_field' => true,
-                'sortable'      => false,
                 'template'      => 'admin/CRUD/page/list__action_make-homepage.html.twig',
-                'header_style'  => 'width:130px;',
-            ]
+                'header_style'  => 'width:200px;',
+            ],
         );
 
         $actions = [
