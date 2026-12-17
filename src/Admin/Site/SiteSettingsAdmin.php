@@ -51,6 +51,7 @@ class SiteSettingsAdmin extends AbstractAdmin
     protected function configureFormFields(FormMapper $form): void
     {
         $this->configureFormSectionSender($form);
+        $this->configureFormSectionCodeBlock($form);
     }
 
     private function configureFormSectionSender(FormMapper $form): void
@@ -97,6 +98,41 @@ class SiteSettingsAdmin extends AbstractAdmin
             'fromName',
             'SITE_SETTINGS_ENTITY.LABEL.FROM_NAME',
             'SITE_SETTINGS_ENTITY.HELP.FROM_NAME',
+        );
+
+        $form->end();
+    }
+
+    protected function configureFormSectionCodeBlock(FormMapper $form): void
+    {
+        $title = $this->transLocaleTitle('SITE_SETTINGS_ENTITY.SECTION.CODE_BLOCK');
+        $form->with($title, ['label' => $title, 'class' => 'col-md-9']);
+
+        $this->configureFormFieldTextarea(
+            $form,
+            'codeBlockHeader',
+            'SITE_SETTINGS_ENTITY.LABEL.CODE_BLOCK_HEADER',
+            'SITE_SETTINGS_ENTITY.HELP.CODE_BLOCK_HEADER',
+            false,
+            self::CODE_BLOCK_ROWS,
+        );
+
+        $this->configureFormFieldTextarea(
+            $form,
+            'codeBlockContent',
+            'SITE_SETTINGS_ENTITY.LABEL.CODE_BLOCK_CONTENT',
+            'SITE_SETTINGS_ENTITY.HELP.CODE_BLOCK_CONTENT',
+            false,
+            self::CODE_BLOCK_ROWS,
+        );
+
+        $this->configureFormFieldTextarea(
+            $form,
+            'codeBlockBottom',
+            'SITE_SETTINGS_ENTITY.LABEL.CODE_BLOCK_BOTTOM',
+            'SITE_SETTINGS_ENTITY.HELP.CODE_BLOCK_BOTTOM',
+            false,
+            self::CODE_BLOCK_ROWS,
         );
 
         $form->end();

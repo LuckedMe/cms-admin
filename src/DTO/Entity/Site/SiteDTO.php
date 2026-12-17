@@ -42,6 +42,15 @@ readonly class SiteDTO
                 groups: ['navigation_collection', 'navigation_details'],
             )))]
         public ?array $mainNavigation,
+
+        #[Groups(['site_collection', 'site_details'])]
+        public ?string $codeBlockHeader,
+
+        #[Groups(['site_collection', 'site_details'])]
+        public ?string $codeBlockContent,
+
+        #[Groups(['site_collection', 'site_details'])]
+        public ?string $codeBlockBottom,
     ) {
     }
 }

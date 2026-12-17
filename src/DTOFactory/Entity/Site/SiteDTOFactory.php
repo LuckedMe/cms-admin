@@ -22,6 +22,9 @@ readonly class SiteDTOFactory
             description: $site->getDescription(),
             homepage: $context[self::CONTEXT_HOMEPAGE_SLUG] ?? null,
             mainNavigation: $context[self::CONTEXT_MAIN_NAVIGATION] ?? [],
+            codeBlockHeader: $site->getSettings()?->getCodeBlockHeader(),
+            codeBlockContent: $site->getSettings()?->getCodeBlockContent(),
+            codeBlockBottom: $site->getSettings()?->getCodeBlockBottom(),
         );
     }
 }

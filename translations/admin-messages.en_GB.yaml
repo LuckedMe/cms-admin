@@ -196,7 +196,7 @@ PAGE_ENTITY:
         DESCRIPTION: ''
         CONTENT: ''
         SUB_CONTENT: ''
-        CODE_BLOCK: 'Code will be inserted "as is" at the bottom of the page. Useful for custom JavaScript trackers.'
+        CODE_BLOCK: 'Code will be inserted "as is" at the bottom of the page. Useful for custom JavaScript trackers'
         REDIRECT: 'Leave blank unless you want page redirected to a specified location'
         HOMEPAGE: ''
         MAKE_HOMEPAGE: ''
@@ -293,6 +293,7 @@ SITE_SETTINGS_ENTITY:
         SETTINGS: 'Settings'
         DOMAIN_REGISTRATION: 'Domain Registration'
         SENDER: 'General Sender Settings'
+        CODE_BLOCK: 'Code block'
     LABEL:
         SENDER_EMAIL: 'Sender E-mail'
         SENDER_NAME: 'Sender Name'
@@ -311,6 +312,9 @@ SITE_SETTINGS_ENTITY:
         LINK_TITLE: 'Button Link Title'
         LINK_TYPE: 'Button Link Type'
         API_LOG_ENABLED: 'Enable API Log'
+        CODE_BLOCK_HEADER: 'Code Block: Header'
+        CODE_BLOCK_CONTENT: 'Code Bock: Content'
+        CODE_BLOCK_BOTTOM: 'Code Block: Bottom'
     HELP:
         SENDER_EMAIL: ''
         SENDER_NAME: ''
@@ -324,6 +328,9 @@ SITE_SETTINGS_ENTITY:
         DESKTOP_IMAGE: 'Desktop Image should be no less than "%SIZE%" otherwise the image will be resized to the best fit'
         MOBILE_IMAGE: 'Mobile Image should be no less than "%SIZE%" otherwise the image will be resized to the best fit'
         API_LOG_ENABLED: 'Choose "Yes" to enable API Log'
+        CODE_BLOCK_HEADER: 'Code will be inserted "as is" at the <head>...</head> section of the all pages. Useful for custom JavaScript trackers'
+        CODE_BLOCK_CONTENT: 'Code will be inserted "as is" at the <body>...</body> section of the all pages. Useful for custom JavaScript trackers'
+        CODE_BLOCK_BOTTOM: 'Code will be inserted "as is" before </body> section of the all pages. Useful for custom JavaScript trackers'
 
 BANNER_ENTITY:
     SECTION:

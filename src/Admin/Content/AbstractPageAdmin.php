@@ -355,7 +355,7 @@ class AbstractPageAdmin extends AbstractAdmin
             'PAGE_ENTITY.LABEL.CODE_BLOCK',
             'PAGE_ENTITY.HELP.CODE_BLOCK',
             false,
-            5,
+            self::CODE_BLOCK_ROWS,
         );
 
         $form->end();

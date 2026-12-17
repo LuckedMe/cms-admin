@@ -37,6 +37,7 @@ abstract class AbstractAdmin extends BaseAbstractAdmin
     protected const int CK_EDITOR_HEIGHT_DESCRIPTION = 150;
     protected const int CK_EDITOR_HEIGHT_CONTENT     = 250;
     protected const int CK_EDITOR_HEIGHT_SUB_CONTENT = 250;
+    protected const int CODE_BLOCK_ROWS              = 5;
 
     protected Security $security;
     protected RouterInterface $routeGenerator;
