@@ -20,7 +20,11 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Contracts\Service\Attribute\Required;
 
 use function count;
+use function explode;
 use function is_object;
+use function mb_strtolower;
+use function mb_strtoupper;
+use function mb_ucfirst;
 use function str_replace;
 
 /**
@@ -194,16 +198,21 @@ abstract class AbstractAdmin extends BaseAbstractAdmin
 
         if ($countLocales > 1) {
             try {
-                $localeName = Locales::getName($this->translationLocaleProvider->get(), $this->defaultLocale);
-                $langName   = Languages::getName($this->translationLocaleProvider->get(), $this->defaultLocale);
+                $parts    = explode('_', $this->translationLocaleProvider->get());
+                $langCode = mb_strtolower($parts[0] ?? '');
+                $country  = mb_strtoupper($parts[1] ?? '');
+
+                $lang = $this->translationLocaleProvider->get() === $this->defaultLocale
+                    ? mb_ucfirst(Locales::getName($langCode, $this->translationLocaleProvider->get()))
+                    : mb_ucfirst(Languages::getName($this->translationLocaleProvider->get(), $this->translationLocaleProvider->get()));
             } catch (MissingResourceException) {
-                $localeName = $this->translationLocaleProvider->get();
-                $langName   = '';
+                $lang    = $this->translationLocaleProvider->get();
+                $country = null;
             }
 
             $parameters = array_merge($parameters, [
-                '%LOCALE%' => $localeName,
-                '%LANG%'   => $langName,
+                '%LOCALE%' => $lang . ($country ? ' (' . $country . ')' : ''),
+                '%LANG%'   => $lang,
             ]);
         }
 
