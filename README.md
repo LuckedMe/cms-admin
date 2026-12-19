@@ -198,7 +198,7 @@ Production-only variables (`APP_IMAGE`, `APP_TAG`, `HTTP_PORT`, `RUN_MIGRATIONS`
 
 ### CSV export and import
 
-Available on the lists of a site in the admin. Files are UTF-8 with a BOM (Excel opens Cyrillic correctly), the delimiter is `;` and the enclosure is `"` (`AbstractAdmin::CSV_DELIMITER` / `CSV_ENCLOSURE`; both can be changed on the import page). Texts are exported in the content language chosen with the language switcher of the list (`?tl=`): one language per file, untranslated cells are empty.
+Available on the lists of a site in the admin (contacts, FAQs, pages, articles), on the general "Contacts" list and on the system logs list. Files are UTF-8 with a BOM (Excel opens Cyrillic correctly), the delimiter is `;` and the enclosure is `"` (`AbstractAdmin::CSV_DELIMITER` / `CSV_ENCLOSURE`; both can be changed on the import page). The translatable texts of FAQs, pages and articles are exported in the content language chosen with the language switcher of the list (`?tl=`): one language per file, untranslated cells are empty. Contacts and logs have no translations.
 
 | List | Export | Import | Columns |
 |---|---|---|---|
@@ -259,7 +259,7 @@ src/
 ├── Message/, MessageHandler/   Command, Query and Event messages and handlers
 ├── Contract/              Interfaces (messages, repositories, DTOs, requests) and dictionaries
 ├── Security/, Repository/, Serializer/, Validator/, ValueObject/, Twig/
-├── Service/               CmsEmbed, Csv (CSV helper), Faq / Page / Contact (CSV export and import), Log, ...
+├── Service/               CmsEmbed, Csv (CSV helper), Faq / Page (CSV export and import), Contact / Log (CSV export, log writer), ...
 config/                    Symfony config; config/admin/*.yaml registers Sonata admins
 assets/                    SCSS, images, CKEditor plugins (built by Webpack Encore), e-mail stylesheet
 migrations/                Doctrine migrations
@@ -267,7 +267,7 @@ migrations/                Doctrine migrations
 Dockerfile                 Production image (targets: app, nginx)
 ```
 
-CSV export and import follow the same layers: a format service (`Service/Faq/FaqItemCsv`, `Service/Page/PageCsv`, `Service/Contact/ContactExportRows`), an import command with its handler (`Message/Command/Site/ImportSite*Command`, `MessageHandler/Command/Site/ImportSite*Handler`), and the actions on the admin and its CRUD controller (`export`, `import`, `batchActionExport`).
+CSV export and import follow the same layers: a format service (`Service/Faq/FaqItemCsv`, `Service/Page/PageCsv`, `Service/Contact/ContactExportRows`, `Service/Log/LogExportRows`), an import command (FAQs, pages and articles only) with its handler (`Message/Command/Site/ImportSite*Command`, `MessageHandler/Command/Site/ImportSite*Handler`), and the actions on the admin and its CRUD controller (`export`, `import`, `batchActionExport`).
 
 Message buses (`config/packages/messenger.yaml`): `command.bus` (default, wraps handlers in a Doctrine transaction), `query.bus`, `event.bus` (handlers optional).
 
