@@ -91,7 +91,7 @@ nano .env.prod.local
 |---|---|
 | `APP_IMAGE` / `APP_TAG` | leave `cms-admin` / `latest` |
 | `HTTP_PORT` | leave the dist value: the published port is removed by `docker-compose.traefik.yaml` (section 6), so it is ignored |
-| `RUN_MIGRATIONS` | `1`: doctrine migrations run when `php-fpm` starts |
+| `RUN_MIGRATIONS` | `1`: doctrine migrations run when `php-fpm` starts. Only `php-fpm` migrates: the `messenger-worker` service forces `RUN_MIGRATIONS: 0` in `docker-compose.prod.yaml` (two containers migrating at once collide), whatever `.env.prod.local` says |
 | `MYSQL_DATABASE` / `MYSQL_USER` | `cms_admin` / `cms_admin` |
 | `MYSQL_PASSWORD` / `MYSQL_ROOT_PASSWORD` | generated with `openssl rand -hex 24` (hex does not break the `DATABASE_URL`) |
 | `APP_SECRET` | output of `openssl rand -hex 32` |

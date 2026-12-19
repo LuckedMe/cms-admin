@@ -47,19 +47,20 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 ## Features
 
 - Sonata admin at `/admin` with login, rate limiting and optional Google Authenticator two-step login.
-- Several sites in one installation: pages, articles (with related articles), main and child navigation, banners, site settings and contact requests, all translatable (`LOCALES`).
+- Several sites in one installation: pages, articles (with related articles), main and child navigation, banners, FAQs (groups of questions and answers with an optional group title), site settings and contact requests, all translatable (`LOCALES`).
+- Code blocks: a block inserted "as is" at the bottom of a page (custom JavaScript trackers), and site-wide header, content and bottom code blocks in the site settings.
+- Content language switcher (`?tl=`) on the lists and forms of translatable content, with short labels such as `English (GB)`; the texts of one entity are edited one language at a time.
 - Role hierarchy: user, site manager, admin and supervisor (see `config/packages/security.yaml`); roles map to Sonata admin permissions.
 - WYSIWYG editing (CKEditor 4) and file management (elFinder) with files stored under `public/uploaded`.
+- Collapsible CKEditor fields in the admin forms: the label toggles the editor, which starts closed when the field is empty and open when it is filled; the classes `toggle-expanded-off` / `toggle-expanded-on` turn this off or on for a field (`templates/admin/Form/ckeditor.toggle.html.twig`).
 - JSON API for the public sites (`/api/sites/...`) secured with JWT and refresh tokens, with request rate limiting.
 - OpenAPI documentation (NelmioApiDoc) at `/api/doc` and `/admin/api/doc`.
 - On-the-fly image resizing and cropping (`/images/{type}/{crop}/{width}x{height}/{image}`, Intervention Image).
 - Asynchronous processing with Symfony Messenger (three priority queues plus a notification queue).
-- CMS embeds (banner, contact us form `contact-us-form`, FAQ group, image gallery) that can be inserted into content; the Twig templates are in `templates/cms-embed/`, the classes in `src/Service/CmsEmbed/`.
+- CMS embeds (banner, contact us form `contact-us-form`, FAQ group, image gallery, sitemap) that can be inserted into content; the Twig templates are in `templates/cms-embed/`, the classes in `src/Service/CmsEmbed/`.
 - HTML e-mail templates (`templates/email/`) written with Inky markup and styled with Foundation for Emails (`assets/email/`, inlined at render time).
 - Per-site actions in the admin: reset the API token and clear the cache of the public website.
-- CSV export of the site contacts (button and batch action, selected or filtered rows); the contact context is split into one column per field.
-- CSV export (button and batch action) and import of a site's pages and articles: rows are matched by `slug`, unknown slugs are created from a default-language file; one language per file.
-- CSV export of a site's FAQ questions and answers and CSV import that updates them by `id` (one language per file; delimiter `;` and enclosure `"` are the defaults, both can be changed on the import page).
+- CSV export and import of site content: contacts (export), FAQ questions and answers, pages and articles; export as a button and as a batch action, import updates rows (and creates pages and articles by `slug` from a default-language file). See [CSV export and import](#csv-export-and-import).
 
 ## Tech stack
 
@@ -68,6 +69,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 | Language | PHP | `>=8.4` (Docker image: 8.4) | Application runtime |
 | Framework | Symfony | 8.2.* | HTTP kernel, security, Messenger, Serializer, Validator, rate limiter |
 | Admin UI | Sonata Admin + Doctrine ORM admin | ^4.46 / ^4.22 | CRUD back office |
+| CSV export | Sonata Exporter | 3.4 (comes with Sonata Admin) | CSV writer of the admin exports (BOM, `;`, `"`), see [CSV export and import](#csv-export-and-import) |
 | Persistence | Doctrine ORM, Migrations | ^3.8 / ^4.0 | Entities and schema migrations |
 | Database | MySQL | 8.0 | Data storage |
 | Auth (API) | LexikJWTAuthenticationBundle, Gesdinet JWT refresh token | ^3.2 / ^3.2.1 | Site API tokens |
@@ -185,6 +187,7 @@ Production-only variables (`APP_IMAGE`, `APP_TAG`, `HTTP_PORT`, `RUN_MIGRATIONS`
 | GET | `/api/sites/{id}/pages` | Page collection |
 | GET | `/api/sites/{id}/pages/{slug}` | Page details |
 | GET | `/api/sites/{id}/sitemap` | Sitemap |
+| GET | `/api/sites/{id}/faqs/{faqId}` | FAQ details (the active questions and answers of a FAQ) |
 | GET | `/api/sites/{id}/banners/random` | Random banner |
 | POST | `/api/sites/{id}/contacts` | Submit a contact request |
 
@@ -192,6 +195,21 @@ Production-only variables (`APP_IMAGE`, `APP_TAG`, `HTTP_PORT`, `RUN_MIGRATIONS`
 - **Admin API**: `GET /admin/api/cms-embeds` lists the available CMS embeds.
 - Request examples live in [tests/_https](./tests/_https) (`.http` files for the IDE HTTP client).
 - List all routes: `make php-console`, then `bin/console debug:router`.
+
+### CSV export and import
+
+Available on the lists of a site in the admin. Files are UTF-8 with a BOM (Excel opens Cyrillic correctly), the delimiter is `;` and the enclosure is `"` (`AbstractAdmin::CSV_DELIMITER` / `CSV_ENCLOSURE`; both can be changed on the import page). Texts are exported in the content language chosen with the language switcher of the list (`?tl=`): one language per file, untranslated cells are empty.
+
+| List | Export | Import | Columns |
+|---|---|---|---|
+| Contacts | Button and batch action | No | `Created At`, `Site`, then one column per key of the contact context (the keys differ per row) |
+| FAQs (one row per question) | Button and batch action | Updates rows by `id`; never creates or deletes | `id, faq_title, position, active, question, answer` |
+| Pages and articles | Button and batch action | Updates rows by `slug`; creates a row for an unknown slug, but only from a default-language file | `slug, active, title, sub_title, description, content, sub_content, meta_title, meta_keywords, meta_description, og_title, og_description, redirect, code_block, indexed, sitemap_change_frequency, sitemap_priority`, pages also `related_articles_title`; no images or related articles |
+
+- The batch action "Export" is listed before "Delete": it exports the selected rows, or all the filtered ones with "select all". The export button exports all the rows matching the list filters.
+- Import is all or nothing: if any row has an error, nothing is changed and every error is listed with its line number. The file limit is 2 MB. In an import file only the key column is required, a missing column is not changed, and an empty text cell clears the value. For pages and articles an empty `indexed`, `sitemap_change_frequency` or `sitemap_priority` cell sets the default value.
+- A text cell starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading `'` on export so a spreadsheet does not run it as a formula; the import removes it.
+- The design documents are in [docs/superpowers/specs](./docs/superpowers/specs).
 
 ## Development
 
@@ -220,6 +238,7 @@ bash ~/.claude/skills/fix-dockerfile/scripts/check.sh
 
 - Manual HTTP request collections in [tests/_https](./tests/_https) (API login, page, sitemap, banners, contact, cache clear), configured through `tests/_https/http-client.env.json`.
 - Code style check: `make lint`.
+- The CSV export and import have no automated tests: they were checked with `make lint`, scratch scripts for the CSV format and the row rules, and by hand in the admin. The `.http` files cover the API only, the admin actions need a session.
 
 The `make fixtures` target does not work either: DoctrineFixturesBundle is not installed.
 
@@ -238,13 +257,16 @@ src/
 ├── EventSubscriber/       JWT, locale, rate limiting, exception to error conversion
 ├── Message/, MessageHandler/   Command, Query and Event messages and handlers
 ├── Contract/              Interfaces (messages, repositories, DTOs, requests) and dictionaries
-├── Security/, Service/, Repository/, Serializer/, Validator/, ValueObject/, Twig/
+├── Security/, Repository/, Serializer/, Validator/, ValueObject/, Twig/
+├── Service/               CmsEmbed, Csv (CSV helper), Faq / Page / Contact (CSV export and import), Log, ...
 config/                    Symfony config; config/admin/*.yaml registers Sonata admins
 assets/                    SCSS, images, CKEditor plugins (built by Webpack Encore), e-mail stylesheet
 migrations/                Doctrine migrations
 .docker/                   Dev images (php-fpm, nodejs, nginx, mysql, ...)
 Dockerfile                 Production image (targets: app, nginx)
 ```
+
+CSV export and import follow the same layers: a format service (`Service/Faq/FaqItemCsv`, `Service/Page/PageCsv`, `Service/Contact/ContactExportRows`), an import command with its handler (`Message/Command/Site/ImportSite*Command`, `MessageHandler/Command/Site/ImportSite*Handler`), and the actions on the admin and its CRUD controller (`export`, `import`, `batchActionExport`).
 
 Message buses (`config/packages/messenger.yaml`): `command.bus` (default, wraps handlers in a Doctrine transaction), `query.bus`, `event.bus` (handlers optional).
 
@@ -281,7 +303,7 @@ On the VPS, add `-f docker-compose.traefik.yaml` (a server-only file with the Tr
 |---|---|
 | Release an update on the VPS | `bin/deploy.sh` or `make prod-deploy` (`bin/deploy.sh --help` for options) |
 | Build / start / stop | `make prod-build`, `make prod-up`, `make prod-down` |
-| Migrations and messenger tables | `make prod-migrate` (migrations also run on start while `RUN_MIGRATIONS=1`) |
+| Migrations and messenger tables | `make prod-migrate` (migrations also run when `php-fpm` starts while `RUN_MIGRATIONS=1`; the messenger worker never migrates, its `RUN_MIGRATIONS` is forced to `0`) |
 | JWT keypair (one-time, volume `jwt`) | `make prod-jwt-keys` |
 | Logs, status, shell | `make prod-logs`, `make prod-ps`, `make prod-console` |
 | Check the frontend build only | `make prod-assets` |
@@ -304,6 +326,7 @@ Problems documented for the production build and start (webpack out of memory, m
 - [docs/deploy.md](./docs/deploy.md): deploy, update, back up and roll back on the VPS.
 - [docs/download-live-dump.md](./docs/download-live-dump.md): download the live database and load it locally (`bin/download-live-dump.sh`).
 - [docs/main-dockerfile-fix.md](./docs/main-dockerfile-fix.md): why the production Dockerfile and compose file look the way they do; the project notes read by the global `fix-dockerfile` skill.
+- [docs/superpowers](./docs/superpowers): design documents (`specs/`) and implementation plans (`plans/`) of the features, for example the CSV export and import.
 - [docs/AGENTS.md](./docs/AGENTS.md): conventions for AI coding agents working on the project.
 - [docs/CLAUDE.md](./docs/CLAUDE.md): Claude Code notes; imports `AGENTS.md`.
 

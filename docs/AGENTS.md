@@ -47,6 +47,20 @@ Further rules:
 - **PHP style**: `declare(strict_types=1);`, `use function` / `use const` imports for global functions as in existing files, PHP attributes for all framework metadata (routing, validation, `#[AsEventListener]`, `#[Autowire]`). No YAML or XML routing. The standard is `@Symfony` via PHP-CS-Fixer; run `make lint-fix` rather than formatting by hand.
 - **Frontend**: SCSS and images live in `assets/`, built by Webpack Encore into `public/assets` (`make yarn-dev`, `make yarn-watch`).
 
+## CSV export and import
+
+Used for contacts (export), FAQ items, pages and articles. Behaviour is in `docs/superpowers/specs/*csv*` and `*batch-export*`.
+
+- The delimiter `;` and the enclosure `"` are `AbstractAdmin::CSV_DELIMITER` / `CSV_ENCLOSURE`, also used by `config/packages/sonata_exporter.yaml`. Never repeat the literals.
+- Layers: a format service that does not touch the database (`Service/Faq/FaqItemCsv`, `Service/Page/PageCsv`, with `Service/Csv/CsvFormat` for the BOM, the formula guard and the parser), an import command and handler (all or nothing: validate every row first, report every error with its line, then change), and `export` / `import` routes plus a batch action on the admin.
+- The batch action is `batchActionExport(ProxyQueryInterface $query, Request $request)` on the CRUD controller. Sonata has already narrowed the datagrid query to the selected rows, and the export reads that query. List "Export" before "Delete": `configureBatchActions` prepends it with `[...] + $actions`.
+- An admin that already overrides `configureRoutes()` or `getAccessMapping()` (`PageAdmin`) uses the helpers of `PageCsvAdminTrait` instead of a second override; the controllers share `PageCsvActionsTrait`.
+- Translatable fields (Gedmo): set the locale and `setTranslationFallback(false)` before the rows are loaded, so an untranslated cell is empty. New rows are created only in the default language.
+- A controller cannot call the protected `AbstractAdmin::trans()`; use `$this->admin->getTranslator()->trans($id, [], $this->admin->getTranslationDomain())`.
+- `PageVoter::UPDATE`, `VIEW` and `DELETE` support a page instance only. With a class subject (`AbstractPage::class`) only `LIST` and `CREATE` are supported; a check with `UPDATE` on the class is always denied.
+- The short locale label "English (GB)" comes from the Twig filter `short_locale_name` (`App\Twig\GeneralExtension`), the same rule as `AbstractAdmin::transLocaleTitle`.
+- There is no PHPUnit. Check the CSV format and the row rules with a scratch script run in the container (`docker compose exec -T php-fpm php < script.php`), and the handlers in a database transaction that is rolled back; say what was and was not checked.
+
 ## Database
 
 Schema changes go through migrations only: `bin/console make:migration`, then `make migrate`. Never use `doctrine:schema:update` or edit the schema by hand. Migrations live in `migrations/2026/` and follow the readable style (SQL split over lines with a `/** @lang MySQL */` marker, backticked identifiers, aligned columns, no "auto-generated" comments). The global `fix-migrations` skill applies it; copy the layout of `migrations/2026/Version20261025205802.php`.
