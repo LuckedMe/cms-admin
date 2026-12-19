@@ -8,7 +8,7 @@ use App\Entity\AbstractEntity;
 use App\Entity\Site\Site;
 use App\Entity\Traits\ActiveEntityTrait;
 use App\Entity\Traits\PositionEntityTrait;
-use App\Entity\Traits\SystemKeyEntityTrait;
+use App\Entity\Traits\SluggableEntityTrait;
 use App\Entity\Traits\TitleEntityTrait;
 use App\Repository\Faq\FaqRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -23,13 +23,13 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[ORM\Index(name: 'idx_active', columns: ['active'])]
 #[ORM\Index(name: 'idx_position', columns: ['position'])]
 #[ORM\Index(name: 'fk_site_id', columns: ['site_id'])]
-#[ORM\UniqueConstraint(name: 'uniq_site_system_key', columns: ['system_key', 'site_id'])]
+#[ORM\UniqueConstraint(name: 'uniq_site_slug', columns: ['slug', 'site_id'])]
 #[ORM\Entity(repositoryClass: FaqRepository::class)]
 #[Gedmo\TranslationEntity(class: FaqTranslation::class)]
-#[UniqueEntity(fields: ['systemKey', 'site'], message: 'FAQ.SYSTEM_KEY_NOT_UNIQUE', errorPath: 'systemKey')]
+#[UniqueEntity(fields: ['slug', 'site'], message: 'FAQ.SLUG_NOT_UNIQUE', errorPath: 'slug')]
 class Faq extends AbstractEntity implements Translatable
 {
-    use SystemKeyEntityTrait;
+    use SluggableEntityTrait;
     use ActiveEntityTrait;
     use PositionEntityTrait;
     use TitleEntityTrait;

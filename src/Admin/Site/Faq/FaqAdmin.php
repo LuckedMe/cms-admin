@@ -75,10 +75,10 @@ class FaqAdmin extends BaseFaqAdmin
 
         $this->configureFormFieldText(
             $form,
-            'systemKey',
-            'FAQ_ENTITY.LABEL.SYSTEM_KEY',
-            'FAQ_ENTITY.HELP.SYSTEM_KEY',
-            // not marked as required in the browser, but an empty key is rejected by the server
+            'slug',
+            'FAQ_ENTITY.LABEL.SLUG',
+            'FAQ_ENTITY.HELP.SLUG',
+            // not marked as required in the browser, but an empty slug is rejected by the server
             required: false,
             options: ['constraints' => [new NotBlank()]],
         );

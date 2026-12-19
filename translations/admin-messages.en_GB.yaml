@@ -430,12 +430,12 @@ FAQ_ENTITY:
     SECTION:
         MAIN: 'Main: %LOCALE%'
     LABEL:
-        SYSTEM_KEY: 'System Key'
+        SLUG: 'Slug'
         TITLE: 'Faq Title'
         SHOW_TITLE: 'Show Title'
         ITEMS: 'Faq Items'
     HELP:
-        SYSTEM_KEY: 'Optional key the website uses to find this FAQ, unique for the site. Leave blank if not needed'
+        SLUG: 'The key the website and the CSV import use to find this FAQ, unique for the site'
         TITLE: 'Enter Faq title if needed or leave blank'
         SHOW_TITLE: 'Choose "No" to hide the Faq Title on the front-end'
         ITEMS: ''
