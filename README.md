@@ -47,7 +47,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 ## Features
 
 - Sonata admin at `/admin` with login, rate limiting and optional Google Authenticator two-step login.
-- Several sites in one installation: pages, articles (with related articles), main and child navigation, banners, FAQs (groups of questions and answers with an optional group title), site settings and contact requests, all translatable (`LOCALES`).
+- Several sites in one installation: pages, articles (with related articles), main and child navigation, banners, FAQs (groups of questions and answers with an optional group title; each FAQ has a `slug`, unique per site, which the public API, the FAQ embed and the CSV use to find it), site settings and contact requests, all translatable (`LOCALES`).
 - Code blocks: a block inserted "as is" at the bottom of a page (custom JavaScript trackers), and site-wide header, content and bottom code blocks in the site settings.
 - Content language switcher (`?tl=`) on the lists and forms of translatable content, with short labels such as `English (GB)`; the texts of one entity are edited one language at a time.
 - Role hierarchy: user, site manager, admin and supervisor (see `config/packages/security.yaml`); roles map to Sonata admin permissions.
@@ -57,7 +57,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 - OpenAPI documentation (NelmioApiDoc) at `/api/doc` and `/admin/api/doc`.
 - On-the-fly image resizing and cropping (`/images/{type}/{crop}/{width}x{height}/{image}`, Intervention Image).
 - Asynchronous processing with Symfony Messenger (three priority queues plus a notification queue).
-- CMS embeds (banner, contact us form `contact-us-form`, FAQ group, image gallery, sitemap) that can be inserted into content; the Twig templates are in `templates/cms-embed/`, the classes in `src/Service/CmsEmbed/`.
+- CMS embeds (banner, contact us form `contact-us-form`, FAQ group chosen by its slug (parameter `faq-slug`), image gallery, sitemap) that can be inserted into content; the Twig templates are in `templates/cms-embed/`, the classes in `src/Service/CmsEmbed/`.
 - HTML e-mail templates (`templates/email/`) written with Inky markup and styled with Foundation for Emails (`assets/email/`, inlined at render time).
 - Per-site actions in the admin: reset the API token and clear the cache of the public website.
 - CSV export and import of site content: contacts and logs (export), FAQ questions and answers, banners, pages and articles; export as a button and as a batch action, import updates rows (and creates FAQs, pages and articles by `slug` from a default-language file). See [CSV export and import](#csv-export-and-import).
@@ -322,6 +322,7 @@ Problems documented for the production build and start (webpack out of memory, m
 - **Build killed with exit 137 on a small VPS**: enable swap or lower the webpack heap, for example `--build-arg NODE_MAX_OLD_SPACE=1024`.
 - **`network reverse-proxy declared as external, but could not be found`**: create the external networks, see [Prerequisites](#prerequisites).
 - **A new admin route or batch action does not show up in the admin** (for example the CSV `export` / `import` of a list): Sonata keeps its own route cache, run `docker compose exec -T php-fpm bin/console cache:clear` (`make cache-clear`).
+- **`/api/doc` times out ("maximum execution time") and `var/log/dev/dev.log` grows by gigabytes**: a DTO property that documents its own class with `new Model(type: self::class, ...)` (a tree, such as `SitemapItemDTO::$children`) makes NelmioApiDoc 5.14 retry the names `Name2`, `Name3`, ... forever and log each try. Reference the schema instead: `new OA\Items(ref: '#/components/schemas/<ClassName>')`. Check the size with `ls -lh var/log/dev/dev.log`; empty the file with `: > var/log/dev/dev.log`.
 - **Locale changes have no effect in production**: restart php-fpm so the cache is rebuilt with the new `LOCALES`.
 
 ## Documentation index
