@@ -13,6 +13,7 @@ use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Form\FormMapper;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
  * @method Faq|null getSubject()
@@ -44,6 +45,7 @@ class FaqAdmin extends AbstractAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $this->configureListFieldPosition($list);
+        $this->configureListFieldText($list, 'systemKey', 'FAQ_ENTITY.LABEL.SYSTEM_KEY');
 
         $this->configureListFieldText(
             $list,
@@ -62,6 +64,16 @@ class FaqAdmin extends AbstractAdmin
     {
         $title = $this->transLocaleTitle('FAQ_ENTITY.SECTION.MAIN');
         $form->with($title, ['label' => $title]);
+
+        $this->configureFormFieldText(
+            $form,
+            'systemKey',
+            'FAQ_ENTITY.LABEL.SYSTEM_KEY',
+            'FAQ_ENTITY.HELP.SYSTEM_KEY',
+            // not marked as required in the browser, but an empty key is rejected by the server
+            required: false,
+            options: ['constraints' => [new NotBlank()]],
+        );
 
         $form->add(
             'title',

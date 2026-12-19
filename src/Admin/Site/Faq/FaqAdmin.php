@@ -10,6 +10,7 @@ use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Sonata\Form\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
  * @method Faq|null getSubject()
@@ -71,6 +72,16 @@ class FaqAdmin extends BaseFaqAdmin
     {
         $title = $this->transLocaleTitle('FAQ_ENTITY.SECTION.MAIN');
         $form->with($title, ['label' => $title]);
+
+        $this->configureFormFieldText(
+            $form,
+            'systemKey',
+            'FAQ_ENTITY.LABEL.SYSTEM_KEY',
+            'FAQ_ENTITY.HELP.SYSTEM_KEY',
+            // not marked as required in the browser, but an empty key is rejected by the server
+            required: false,
+            options: ['constraints' => [new NotBlank()]],
+        );
 
         $form->add(
             'title',

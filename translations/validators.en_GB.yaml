@@ -21,3 +21,6 @@ ARTICLE:
 
 BANNER:
     NOT_FOUND: 'Banner Not Found'
+
+FAQ:
+    SYSTEM_KEY_NOT_UNIQUE: 'A FAQ with this system key already exists for the site.'
