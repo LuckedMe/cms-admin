@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Service\Contact;
 
 use App\Entity\Site\Contact;
+use JsonException;
 
-use function array_replace;
+use function array_keys;
 use function is_array;
 use function json_encode;
 use function preg_match;
 
+use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_UNICODE;
 
 /**
@@ -25,6 +27,8 @@ class ContactExportRows
      * @param iterable<Contact> $contacts
      *
      * @return list<array<string, string>>
+     *
+     * @throws JsonException when a context value cannot be encoded as JSON (the context comes from a JSON column, so not expected)
      */
     public function build(iterable $contacts, string $createdAtHeader, string $siteHeader): array
     {
@@ -42,19 +46,27 @@ class ContactExportRows
                 // a context key must not overwrite a fixed column
                 $name           = isset($fixed[(string) $key]) ? $key . ' (context)' : (string) $key;
                 $columns[$name] = '';
-                $row[$name]     = $this->guard(is_array($value) ? (string) json_encode($value, JSON_UNESCAPED_UNICODE) : (string) $value);
+                $row[$name]     = $this->guard(is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : (string) $value);
             }
 
             $rows[] = $row;
         }
 
-        $template = $fixed + $columns;
+        // every row gets every column, in the same order, an unset one is empty
+        $header = array_keys($fixed + $columns);
+        $result = [];
 
-        foreach ($rows as &$row) {
-            $row = array_replace($template, $row);
+        foreach ($rows as $row) {
+            $normalised = [];
+
+            foreach ($header as $name) {
+                $normalised[$name] = $row[$name] ?? '';
+            }
+
+            $result[] = $normalised;
         }
 
-        return $rows;
+        return $result;
     }
 
     /**
