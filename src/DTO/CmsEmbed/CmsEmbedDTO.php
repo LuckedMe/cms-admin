@@ -34,7 +34,7 @@ readonly class CmsEmbedDTO
             'cms_embed_details',
         ])]
         public string $placeholder,
-        #[OA\Property(type: 'array', items: new OA\Items(type: 'string'))]
+        #[OA\Property(type: 'array', items: new OA\Items(type: 'object'))]
         #[Groups([
             'cms_embed_collection',
             'cms_embed_details',

@@ -61,14 +61,14 @@ class Faq extends AbstractCmsEmbed
         $params = [];
 
         if ($site ?? null) {
-//            $params[] = [
-//                'id'           => 'site-id',
-//                'type'         => 'text',
-//                'label'        => 'Site Id',
-//                'default'      => $site->getId()->toString(),
-//                'replace_help' => false, // custom parameter: show selected value as help
-//                'hidden'       => true,
-//            ];
+            //            $params[] = [
+            //                'id'           => 'site-id',
+            //                'type'         => 'text',
+            //                'label'        => 'Site Id',
+            //                'default'      => $site->getId()->toString(),
+            //                'replace_help' => false, // custom parameter: show selected value as help
+            //                'hidden'       => true,
+            //            ];
             $params[] = [
                 'id'           => 'site-label',
                 'type'         => 'text',
