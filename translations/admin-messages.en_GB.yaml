@@ -385,6 +385,43 @@ FAQ_ENTITY:
         SHOW_TITLE: 'Choose "No" to hide the Faq Title on the front-end'
         ITEMS: ''
 
+FAQ_EXPORT:
+    BATCH:
+        LABEL: 'Export questions and answers to CSV'
+
+FAQ_IMPORT:
+    TITLE: 'Import FAQ questions and answers'
+    BUTTON:
+        OPEN: 'Import CSV'
+        SUBMIT: 'Import'
+    LABEL:
+        FILE: 'CSV file'
+        DELIMITER: 'Delimiter'
+        ENCLOSURE: 'Enclosure'
+        ROW: 'Row'
+        ERROR: 'Error'
+    HELP:
+        LANGUAGE: 'The texts will be saved as the %LOCALE% version.'
+        COLUMNS: 'Columns: %COLUMNS%. Only "id" is required, a missing column is not changed, "faq_title" is ignored.'
+        UPDATE_ONLY: 'Only existing rows are updated, nothing is created or deleted. If any row has an error, nothing is changed.'
+    FLASH:
+        SUCCESS: 'Import done: %UPDATED% updated, %UNCHANGED% unchanged'
+    ERROR:
+        NOT_UTF8: 'The file is not UTF-8 encoded. In Excel save it as "CSV UTF-8".'
+        EMPTY: 'The file has no rows.'
+        NO_ID_COLUMN: 'The "id" column is missing. Check that the delimiter and enclosure match the file.'
+        SAME_CHARACTERS: 'The delimiter and the enclosure must be different.'
+        UNKNOWN_COLUMN: 'Unknown columns: %COLUMNS%'
+        DUPLICATE_COLUMN: 'Repeated columns: %COLUMNS%'
+        COLUMN_COUNT: 'The number of cells differs from the number of columns.'
+        INVALID_ID: 'The id is not a valid id.'
+        DUPLICATE_ID: 'The id is used in an earlier row.'
+        NOT_FOUND: 'No FAQ item of this site has this id.'
+        QUESTION_TOO_LONG: 'The question is longer than 255 characters.'
+        ANSWER_TOO_LONG: 'The answer is too long.'
+        INVALID_POSITION: 'The position must be a whole number, 0 or greater.'
+        INVALID_ACTIVE: 'Active must be 1 or 0.'
+
 FAQ_ITEM_ENTITY:
     SECTION:
         MAIN: 'Main: %LOCALE%'

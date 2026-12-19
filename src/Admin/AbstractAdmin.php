@@ -32,6 +32,10 @@ use function str_replace;
  */
 abstract class AbstractAdmin extends BaseAbstractAdmin
 {
+    // CSV files of the export / import, see also config/packages/sonata_exporter.yaml
+    public const string CSV_DELIMITER = ';';
+    public const string CSV_ENCLOSURE = '"';
+
     protected const string CK_EDITOR_BASE_CONFIG     = 'base-config';
     protected const string CK_EDITOR_CMS_CONFIG      = 'cms-config';
     protected const int CK_EDITOR_HEIGHT_DESCRIPTION = 150;

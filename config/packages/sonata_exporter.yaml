@@ -1,5 +1,7 @@
 sonata_exporter:
     writers:
         csv:
+            delimiter: !php/const App\Admin\AbstractAdmin::CSV_DELIMITER
+            enclosure: !php/const App\Admin\AbstractAdmin::CSV_ENCLOSURE
             # lets Excel read the file as UTF-8 (Cyrillic)
             with_bom: true

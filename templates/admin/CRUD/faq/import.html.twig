@@ -1,0 +1,48 @@
+{% extends base_template %}
+
+{% block sonata_admin_content %}
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title">{{ 'FAQ_IMPORT.TITLE'|trans({}, 'admin-messages') }}</h3>
+        </div>
+
+        {{ form_start(form) }}
+            <div class="box-body">
+                <p><strong>{{ 'FAQ_IMPORT.HELP.LANGUAGE'|trans({'%LOCALE%': locale|short_locale_name}, 'admin-messages') }}</strong></p>
+                <p>{{ 'FAQ_IMPORT.HELP.COLUMNS'|trans({'%COLUMNS%': columns|join(', ')}, 'admin-messages') }}</p>
+                <p>{{ 'FAQ_IMPORT.HELP.UPDATE_ONLY'|trans({}, 'admin-messages') }}</p>
+
+                {% if errors %}
+                    <table class="table table-bordered table-condensed">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px">{{ 'FAQ_IMPORT.LABEL.ROW'|trans({}, 'admin-messages') }}</th>
+                                <th>{{ 'FAQ_IMPORT.LABEL.ERROR'|trans({}, 'admin-messages') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for error in errors %}
+                                <tr class="danger">
+                                    <td>{{ error.line ?? '-' }}</td>
+                                    <td>{{ error.key|trans(error.params, 'admin-messages') }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+
+                {{ form_errors(form) }}
+                {{ form_widget(form) }}
+            </div>
+            <div class="box-footer">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-upload" aria-hidden="true"></i>
+                    {{ 'FAQ_IMPORT.BUTTON.SUBMIT'|trans({}, 'admin-messages') }}
+                </button>
+                <a class="btn btn-default" href="{{ admin.generateUrl('list') }}">
+                    {{ 'link_action_list'|trans({}, 'SonataAdminBundle') }}
+                </a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

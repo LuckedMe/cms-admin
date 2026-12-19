@@ -57,6 +57,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 - CMS embeds (banner, contact us form `contact-us-form`, FAQ group, image gallery) that can be inserted into content; the Twig templates are in `templates/cms-embed/`, the classes in `src/Service/CmsEmbed/`.
 - HTML e-mail templates (`templates/email/`) written with Inky markup and styled with Foundation for Emails (`assets/email/`, inlined at render time).
 - Per-site actions in the admin: reset the API token and clear the cache of the public website.
+- CSV export of a site's FAQ questions and answers and CSV import that updates them by `id` (one language per file; delimiter `;` and enclosure `"` are the defaults, both can be changed on the import page).
 
 ## Tech stack
 
