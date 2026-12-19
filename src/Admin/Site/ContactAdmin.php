@@ -7,6 +7,7 @@ namespace App\Admin\Site;
 use App\Admin\AbstractAdmin;
 use App\Admin\Traits\ConfigureAdminFullTrait;
 use App\Admin\Traits\ConfigureFilterAutocompleteSitesTrait;
+use App\Admin\Traits\ContactCsvAdminTrait;
 use App\Entity\Site\Contact;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
@@ -18,6 +19,7 @@ use Sonata\AdminBundle\Route\RouteCollectionInterface;
 class ContactAdmin extends AbstractAdmin
 {
     use ConfigureAdminFullTrait;
+    use ContactCsvAdminTrait;
     use ConfigureFilterAutocompleteSitesTrait;
 
     protected function configureDefaultSortValues(array &$sortValues): void
@@ -32,34 +34,7 @@ class ContactAdmin extends AbstractAdmin
     {
         parent::configureRoutes($collection);
         $collection->remove('create');
-        // removed for all admins by the parent
-        $collection->add('export');
-    }
-
-    public function getExportFormats(): array
-    {
-        return ['csv'];
-    }
-
-    /**
-     * "Export" for the selected contacts (or all the filtered ones), see ContactCrudController::batchActionExport.
-     */
-    protected function configureBatchActions(array $actions): array
-    {
-        $actions = parent::configureBatchActions($actions);
-
-        if ($this->hasRoute('export') && $this->hasAccess('export')) {
-            // "export" goes before "delete" (the + operator keeps the left array first)
-            $actions = [
-                'export' => [
-                    'label'              => 'CONTACT_EXPORT.BATCH.LABEL',
-                    'translation_domain' => 'admin-messages',
-                    'ask_confirmation'   => false,
-                ],
-            ] + $actions;
-        }
-
-        return $actions;
+        $this->addContactCsvRoutes($collection);
     }
 
     protected function configureDatagridFilters(DatagridMapper $filter): void

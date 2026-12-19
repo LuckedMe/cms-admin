@@ -6,6 +6,7 @@ namespace App\Admin;
 
 use App\Admin\Traits\ConfigureAdminFullTrait;
 use App\Admin\Traits\ConfigureFilterAutocompleteSitesTrait;
+use App\Admin\Traits\ContactCsvAdminTrait;
 use App\Contract\Dictionary\User\UserRole;
 use App\Entity\Site\Contact;
 use App\Entity\Site\Site;
@@ -22,6 +23,7 @@ use Symfony\Component\Uid\Uuid;
 class ContactAdmin extends AbstractAdmin
 {
     use ConfigureAdminFullTrait;
+    use ContactCsvAdminTrait;
     use ConfigureFilterAutocompleteSitesTrait;
 
     protected function configureDefaultSortValues(array &$sortValues): void
@@ -36,6 +38,7 @@ class ContactAdmin extends AbstractAdmin
     {
         parent::configureRoutes($collection);
         $collection->remove('create');
+        $this->addContactCsvRoutes($collection);
     }
 
     protected function configureQuery(ProxyQueryInterface $query): ProxyQueryInterface

@@ -202,7 +202,7 @@ Available on the lists of a site in the admin. Files are UTF-8 with a BOM (Excel
 
 | List | Export | Import | Columns |
 |---|---|---|---|
-| Contacts | Button and batch action | No | `Created At`, `Site`, then one column per key of the contact context (the keys differ per row) |
+| Contacts (the site list and the general "Contacts" list) | Button and batch action, on both lists; a site manager exports only their own sites | No | `Created At`, `Site`, then one column per key of the contact context (the keys differ per row) |
 | FAQs (one row per question) | Button and batch action | Updates rows by `id`; never creates or deletes | `id, faq_title, position, active, question, answer` |
 | Pages and articles | Button and batch action | Updates rows by `slug`; creates a row for an unknown slug, but only from a default-language file | `slug, active, title, sub_title, description, content, sub_content, meta_title, meta_keywords, meta_description, og_title, og_description, redirect, code_block, indexed, sitemap_change_frequency, sitemap_priority`, pages also `related_articles_title`; no images or related articles |
 

@@ -26,6 +26,7 @@ services:
         tags:
             -   name: sonata.admin
                 model_class: 'App\Entity\Site\Contact'
+                controller: 'App\Controller\Admin\ContactCrudController'
                 manager_type: orm
                 group: MENU_GROUP.SYSTEM
                 label: MENU.CONTACT
