@@ -373,6 +373,10 @@ CONTACT_ENTITY:
         SITE: 'Site'
         CONTEXT: 'Context'
 
+CONTACT_EXPORT:
+    BATCH:
+        LABEL: 'Export contacts to CSV'
+
 FAQ_ENTITY:
     SECTION:
         MAIN: 'Main: %LOCALE%'

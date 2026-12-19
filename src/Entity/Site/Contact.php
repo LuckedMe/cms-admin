@@ -11,11 +11,6 @@ use Doctrine\ORM\Mapping as ORM;
 
 use function array_filter;
 use function implode;
-use function is_array;
-use function json_encode;
-use function preg_match;
-
-use const JSON_UNESCAPED_UNICODE;
 
 #[ORM\Table(name: 'site_contacts')]
 #[ORM\Index(name: 'fk_site_id', columns: ['site_id'])]
@@ -52,23 +47,6 @@ class Contact extends AbstractEntity
     public function getContext(): ?array
     {
         return $this->context;
-    }
-
-    /**
-     * The context as "key: value" lines, for the CSV export.
-     */
-    public function getContextAsText(): string
-    {
-        $lines = [];
-
-        foreach ($this->context ?? [] as $key => $value) {
-            $lines[] = $key . ': ' . (is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : $value);
-        }
-
-        $text = implode("\n", $lines);
-
-        // the context comes from a public form: do not let a spreadsheet run it as a formula
-        return preg_match('/^[=+\-@\t\r]/', $text) === 1 ? "'" . $text : $text;
     }
 
     public function setContext(?array $context): static

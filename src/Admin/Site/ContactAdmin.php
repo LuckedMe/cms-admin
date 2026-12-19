@@ -41,13 +41,25 @@ class ContactAdmin extends AbstractAdmin
         return ['csv'];
     }
 
-    protected function configureExportFields(): array
+    /**
+     * "Export" for the selected contacts (or all the filtered ones), see ContactCrudController::batchActionExport.
+     */
+    protected function configureBatchActions(array $actions): array
     {
-        return [
-            $this->trans('FIELD.CREATED_AT')             => 'createdAt',
-            $this->trans('CONTACT_ENTITY.LABEL.SITE')    => 'site.domain',
-            $this->trans('CONTACT_ENTITY.LABEL.CONTEXT') => 'contextAsText',
-        ];
+        $actions = parent::configureBatchActions($actions);
+
+        if ($this->hasRoute('export') && $this->hasAccess('export')) {
+            // "export" goes before "delete" (the + operator keeps the left array first)
+            $actions = [
+                'export' => [
+                    'label'              => 'CONTACT_EXPORT.BATCH.LABEL',
+                    'translation_domain' => 'admin-messages',
+                    'ask_confirmation'   => false,
+                ],
+            ] + $actions;
+        }
+
+        return $actions;
     }
 
     protected function configureDatagridFilters(DatagridMapper $filter): void
