@@ -47,14 +47,30 @@ class FaqRepository extends ServiceEntityRepository implements FindByIdInterface
             ->getResult();
     }
 
-    public function findOneActiveBySiteIdAndTokenAndFaqId(Uuid $siteId, string $token, Uuid $faqId): ?Faq
+    /**
+     * @param list<string> $slugs
+     *
+     * @return list<Faq> the FAQs of the site with these slugs
+     */
+    public function findBySiteIdAndSlugs(Uuid $siteId, array $slugs): array
+    {
+        return $this->createQueryBuilder('f')
+            ->andWhere('f.site = :siteId')
+            ->andWhere('f.slug IN (:slugs)')
+            ->setParameter('siteId', $siteId->toBinary())
+            ->setParameter('slugs', $slugs)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findOneActiveBySiteIdAndTokenAndSlug(Uuid $siteId, string $token, string $slug): ?Faq
     {
         $qb = $this->createQueryBuilder('f')
             ->join('f.site', 's', Join::WITH, 's.id = :siteId AND s.token = :token')
             ->setParameter('siteId', $siteId->toBinary())
             ->setParameter('token', $token)
             ->andWhere('s.active = :siteActive')->setParameter('siteActive', true)
-            ->andWhere('f.id = :faqId')->setParameter('faqId', $faqId->toBinary())
+            ->andWhere('f.slug = :slug')->setParameter('slug', $slug)
             ->andWhere('f.active = :faqActive')->setParameter('faqActive', true)
             ->setMaxResults(1);
 

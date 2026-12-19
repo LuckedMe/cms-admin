@@ -488,6 +488,8 @@ PAGE_IMPORT:
 FAQ_EXPORT:
     BATCH:
         LABEL: 'Export questions and answers to CSV'
+    ERROR:
+        NO_SLUG: 'Nothing was exported: these FAQs have no slug, give each one a slug first: %FAQS%'
 
 FAQ_IMPORT:
     TITLE: 'Import FAQ questions and answers'
@@ -502,25 +504,31 @@ FAQ_IMPORT:
         ERROR: 'Error'
     HELP:
         LANGUAGE: 'The texts will be saved as the %LOCALE% version.'
-        COLUMNS: 'Columns: %COLUMNS%. Only "id" is required, a missing column is not changed, "faq_title" is ignored.'
-        UPDATE_ONLY: 'Only existing rows are updated, nothing is created or deleted. If any row has an error, nothing is changed.'
+        COLUMNS: 'Columns: %COLUMNS%. "slug" and "position" are required, a missing column is not changed.'
+        UPDATE_ONLY: 'A row is found by the slug of the FAQ and the position of the question in it. A FAQ or a question that does not exist is created only from a file in the default language. A row with an empty position, active, question and answer sets only the FAQ title. Nothing is deleted. If any row has an error, nothing is changed.'
     FLASH:
-        SUCCESS: 'Import done: %UPDATED% updated, %UNCHANGED% unchanged'
+        SUCCESS: 'Import done: %CREATED% created, %UPDATED% updated, %UNCHANGED% unchanged'
     ERROR:
         NOT_UTF8: 'The file is not UTF-8 encoded. In Excel save it as "CSV UTF-8".'
         EMPTY: 'The file has no rows.'
-        NO_ID_COLUMN: 'The "id" column is missing. Check that the delimiter and enclosure match the file.'
+        MISSING_COLUMN: 'The required columns are missing: %COLUMNS%. Check that the delimiter and enclosure match the file.'
         SAME_CHARACTERS: 'The delimiter and the enclosure must be different.'
         UNKNOWN_COLUMN: 'Unknown columns: %COLUMNS%'
         DUPLICATE_COLUMN: 'Repeated columns: %COLUMNS%'
         COLUMN_COUNT: 'The number of cells differs from the number of columns.'
-        INVALID_ID: 'The id is not a valid id.'
-        DUPLICATE_ID: 'The id is used in an earlier row.'
-        NOT_FOUND: 'No FAQ item of this site has this id.'
-        QUESTION_TOO_LONG: 'The question is longer than 255 characters.'
-        ANSWER_TOO_LONG: 'The answer is too long.'
+        SLUG_REQUIRED: 'The slug is empty.'
+        INVALID_SLUG: 'The slug may have only letters, digits, hyphens and underscores (255 characters at most).'
         INVALID_POSITION: 'The position must be a whole number, 0 or greater.'
         INVALID_ACTIVE: 'Active must be 1 or 0.'
+        QUESTION_TOO_LONG: 'The question is longer than 255 characters.'
+        ANSWER_TOO_LONG: 'The answer is too long.'
+        FAQ_TITLE_TOO_LONG: 'The FAQ title is longer than 255 characters.'
+        DUPLICATE_ROW: 'This slug and position are used in an earlier row.'
+        AMBIGUOUS_POSITION: 'Two questions of this FAQ have this position. Give them different positions first.'
+        FAQ_NOT_FOUND: 'No FAQ of this site has this slug. Import the default language first, it creates the FAQs.'
+        ITEM_NOT_FOUND: 'The FAQ has no question at this position. Import the default language first, it creates the questions.'
+        FAQ_TITLE_REQUIRED: 'A new FAQ needs a faq_title in its first row.'
+        QUESTION_REQUIRED: 'A new question needs a question text.'
 
 FAQ_ITEM_ENTITY:
     SECTION:

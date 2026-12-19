@@ -7,6 +7,7 @@ namespace App\Service\Faq;
 use App\Admin\AbstractAdmin;
 use App\DTO\Faq\FaqImportError;
 use App\DTO\Faq\FaqImportFile;
+use App\Entity\Faq\Faq;
 use App\Entity\Faq\FaqItem;
 
 use function array_combine;
@@ -28,6 +29,7 @@ use function in_array;
 use function mb_check_encoding;
 use function preg_match;
 use function rewind;
+use function spl_object_id;
 use function str_replace;
 use function str_starts_with;
 use function strlen;
@@ -39,7 +41,10 @@ use function trim;
  */
 class FaqItemCsv
 {
-    public const array COLUMNS = ['id', 'faq_title', 'position', 'active', 'question', 'answer'];
+    public const array COLUMNS = ['slug', 'faq_title', 'position', 'active', 'question', 'answer'];
+
+    // a row is found by these two: the FAQ by its slug, the question by its position in it
+    private const array REQUIRED_COLUMNS = ['slug', 'position'];
 
     // columns with free text: a spreadsheet must not run them as formulas
     private const array TEXT_COLUMNS = ['faq_title', 'question', 'answer'];
@@ -47,30 +52,52 @@ class FaqItemCsv
     private const string BOM = "\xEF\xBB\xBF";
 
     /**
-     * @param iterable<FaqItem> $items
+     * One row per question. A FAQ without questions gets one row with empty position, active, question and answer.
+     *
+     * @param iterable<Faq>     $faqs   in the order of the list
+     * @param iterable<FaqItem> $items  grouped by FAQ, then by position
      * @param resource          $stream
      */
-    public function write(iterable $items, $stream): void
+    public function write(iterable $faqs, iterable $items, $stream): void
     {
-        fwrite($stream, self::BOM);
-        fputcsv($stream, self::COLUMNS, AbstractAdmin::CSV_DELIMITER, AbstractAdmin::CSV_ENCLOSURE, '');
+        $byFaq = [];
 
         foreach ($items as $item) {
-            fputcsv(
-                $stream,
-                [
-                    (string) $item->getId(),
-                    $this->guard((string) $item->getFaq()?->getTitle()),
+            $byFaq[spl_object_id($item->getFaq())][] = $item;
+        }
+
+        fwrite($stream, self::BOM);
+        $this->put($stream, self::COLUMNS);
+
+        foreach ($faqs as $faq) {
+            $slug  = (string) $faq->getSlug();
+            $title = $this->guard((string) $faq->getTitle());
+
+            if (!isset($byFaq[spl_object_id($faq)])) {
+                $this->put($stream, [$slug, $title, '', '', '', '']);
+
+                continue;
+            }
+
+            foreach ($byFaq[spl_object_id($faq)] as $item) {
+                $this->put($stream, [
+                    $slug,
+                    $title,
                     $item->getPosition(),
                     $item->isActive() ? '1' : '0',
                     $this->guard((string) $item->getTitle()),
                     $this->guard((string) $item->getContent()),
-                ],
-                AbstractAdmin::CSV_DELIMITER,
-                AbstractAdmin::CSV_ENCLOSURE,
-                '',
-            );
+                ]);
+            }
         }
+    }
+
+    /**
+     * @param resource $stream
+     */
+    private function put($stream, array $row): void
+    {
+        fputcsv($stream, $row, AbstractAdmin::CSV_DELIMITER, AbstractAdmin::CSV_ENCLOSURE, '');
     }
 
     public function read(
@@ -99,12 +126,12 @@ class FaqItemCsv
             return $this->failed(null, 'EMPTY');
         }
 
-        if (!in_array('id', $header, true)) {
-            return $this->failed(1, 'NO_ID_COLUMN');
-        }
-
         if ($unknown = array_diff($header, self::COLUMNS)) {
             return $this->failed(1, 'UNKNOWN_COLUMN', ['%COLUMNS%' => implode(', ', $unknown)]);
+        }
+
+        if ($missing = array_diff(self::REQUIRED_COLUMNS, $header)) {
+            return $this->failed(1, 'MISSING_COLUMN', ['%COLUMNS%' => implode(', ', $missing)]);
         }
 
         if (count($repeated = array_count_values($header)) !== count($header)) {

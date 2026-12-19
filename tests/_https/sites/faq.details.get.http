@@ -1,5 +1,5 @@
-@faqId=01a27e9d-1dac-7cc9-8d1e-c6eceabda099
-GET https://cms-admin.local/api/sites/{{site.id}}/faqs/{{faqId}}
+@faqSlug=vacancies
+GET https://cms-admin.local/api/sites/{{site.id}}/faqs/{{faqSlug}}
 Accept: application/json
 Content-Type: application/json
 Accept-Language: en_GB

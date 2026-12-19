@@ -1,5 +1,7 @@
 # FAQ items CSV export / import: design
 
+> The format and the key of the import (the `id` column, update only) were replaced by [2026-12-19-faq-csv-slug-design.md](2026-12-19-faq-csv-slug-design.md): rows are found by the FAQ `slug` and the question `position`, and missing FAQs and questions are created from a default-language file.
+
 ## Context
 
 Editing FAQ questions and answers one FAQ form at a time is slow. On a site's FAQ list (`/admin/site/{id}/site-faq/list`) an admin should be able to download all questions and answers as CSV, edit them in a spreadsheet, and upload the file to update the same rows.

@@ -40,7 +40,7 @@ readonly class GetSiteFaqDetailsHandler implements QueryHandlerInterface
         $token  = $query->user->token;
 
         /** @var Faq $faq @ */
-        if (!$faq = $this->faqRepository->findOneActiveBySiteIdAndTokenAndFaqId($siteId, $token, $query->faqId)) {
+        if (!$faq = $this->faqRepository->findOneActiveBySiteIdAndTokenAndSlug($siteId, $token, $query->faqSlug)) {
             throw new EntityNotFoundException($this->translator->trans(id: 'PAGE.NOT_FOUND', domain: 'validators'));
         }
 
@@ -50,7 +50,7 @@ readonly class GetSiteFaqDetailsHandler implements QueryHandlerInterface
 
         // faq items
         $items = array_map(fn (FaqItem $faqItem) => $this->faqItemDTOFactory->fromEntity($faqItem),
-            $this->faqItemRepository->findAllActiveBySiteIdAndTokenAndFaqId($siteId, $token, $query->faqId)
+            $this->faqItemRepository->findAllActiveBySiteIdAndTokenAndFaqId($siteId, $token, $faq->getId())
         );
 
         return $this->faqDTOFactory->fromEntity($faq, [

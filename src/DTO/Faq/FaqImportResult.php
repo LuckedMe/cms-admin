@@ -11,6 +11,8 @@ readonly class FaqImportResult
         public int $unchanged = 0,
         /** @var list<FaqImportError> nothing is changed when there is any */
         public array $errors = [],
+        /** rows that created a FAQ or a question */
+        public int $created = 0,
     ) {
     }
 }

@@ -24,11 +24,11 @@ use Symfony\Component\Uid\Uuid;
 class GetSiteFaqDetailsController extends AbstractController
 {
     #[Route(
-        path: '/api/sites/{id}/faqs/{faqId}',
+        path: '/api/sites/{id}/faqs/{faqSlug}',
         name: 'api.site.faq.details',
         requirements: [
-            'id'    => Requirement::UUID,
-            'faqId' => Requirement::UUID,
+            'id'      => Requirement::UUID,
+            'faqSlug' => '[A-Za-z0-9_-]{1,255}',
         ],
         options: ['expose' => true],
         methods: ['GET']
@@ -52,7 +52,7 @@ class GetSiteFaqDetailsController extends AbstractController
     #[OA\Tag(name: ApiDocTag::SITES)]
     public function __invoke(
         Uuid $id,
-        Uuid $faqId,
+        string $faqSlug,
         AppLogger $logger,
         Request $httpRequest,
         #[CurrentUser] ApiSiteUser $user,
@@ -66,7 +66,7 @@ class GetSiteFaqDetailsController extends AbstractController
         }
 
         /** @var FaqDTO $dto */
-        $dto = $messageBusHandler->handleQuery(new GetSiteFaqDetailsQuery(user: $user, faqId: $faqId));
+        $dto = $messageBusHandler->handleQuery(new GetSiteFaqDetailsQuery(user: $user, faqSlug: $faqSlug));
 
         if ($user->isApiLogEnabled) {
             $logger->update($logId, ['response' => $dto]);

@@ -73,21 +73,4 @@ class FaqItemRepository extends ServiceEntityRepository implements FindByIdInter
 
         return $items;
     }
-
-    /**
-     * @param list<Uuid> $ids
-     *
-     * @return list<FaqItem> the ones which belong to the site
-     */
-    public function findByIdsAndSiteId(array $ids, Uuid $siteId): array
-    {
-        return $this->createQueryBuilder('fi')
-            ->join('fi.faq', 'f')
-            ->andWhere('fi.id IN (:ids)')
-            ->andWhere('f.site = :siteId')
-            ->setParameter('ids', array_map(static fn (Uuid $id) => $id->toBinary(), $ids), ArrayParameterType::BINARY)
-            ->setParameter('siteId', $siteId->toBinary())
-            ->getQuery()
-            ->getResult();
-    }
 }

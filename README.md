@@ -60,7 +60,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 - CMS embeds (banner, contact us form `contact-us-form`, FAQ group, image gallery, sitemap) that can be inserted into content; the Twig templates are in `templates/cms-embed/`, the classes in `src/Service/CmsEmbed/`.
 - HTML e-mail templates (`templates/email/`) written with Inky markup and styled with Foundation for Emails (`assets/email/`, inlined at render time).
 - Per-site actions in the admin: reset the API token and clear the cache of the public website.
-- CSV export and import of site content: contacts and logs (export), FAQ questions and answers, banners, pages and articles; export as a button and as a batch action, import updates rows (and creates pages and articles by `slug` from a default-language file). See [CSV export and import](#csv-export-and-import).
+- CSV export and import of site content: contacts and logs (export), FAQ questions and answers, banners, pages and articles; export as a button and as a batch action, import updates rows (and creates FAQs, pages and articles by `slug` from a default-language file). See [CSV export and import](#csv-export-and-import).
 
 ## Tech stack
 
@@ -187,7 +187,7 @@ Production-only variables (`APP_IMAGE`, `APP_TAG`, `HTTP_PORT`, `RUN_MIGRATIONS`
 | GET | `/api/sites/{id}/pages` | Page collection |
 | GET | `/api/sites/{id}/pages/{slug}` | Page details |
 | GET | `/api/sites/{id}/sitemap` | Sitemap |
-| GET | `/api/sites/{id}/faqs/{faqId}` | FAQ details (the active questions and answers of a FAQ) |
+| GET | `/api/sites/{id}/faqs/{faqSlug}` | FAQ details by its slug (the active questions and answers of a FAQ) |
 | GET | `/api/sites/{id}/banners/random` | Random banner |
 | POST | `/api/sites/{id}/contacts` | Submit a contact request |
 
@@ -204,7 +204,7 @@ Available on the lists of a site in the admin (contacts, FAQs, banners, pages, a
 |---|---|---|---|
 | Contacts (the site list and the general "Contacts" list) | Button and batch action, on both lists; a site manager exports only their own sites | No | `Created At`, `Site`, then one column per key of the contact context (the keys differ per row) |
 | Logs (System, Logs) | Button and batch action; at most 10,000 rows, above that the user is sent back to the list to narrow the filters; a site manager exports only their own sites | No | `Site`, `Message`, `Method`, `Url`, `Request`, `Response`, `Context`, `Created At`; the headers and the payload (it holds the API token) are not exported |
-| FAQs (one row per question) | Button and batch action | Updates rows by `id`; never creates or deletes | `id, faq_title, position, active, question, answer` |
+| FAQs (one row per question) | Button and batch action; a FAQ without a slug stops the export with a message that names it | Finds a row by the FAQ `slug` and the `position` of the question; creates a FAQ or a question that does not exist, but only from a default-language file (a new FAQ needs `faq_title` in its first row); two questions of a FAQ at one position are an error; a row with an empty `position`, `active`, `question` and `answer` sets only the FAQ title; never deletes | `slug, faq_title, position, active, question, answer` (`slug` and `position` are required) |
 | Banners (one row per banner) | Button and batch action | Updates rows by `id`; never creates or deletes | `id, priority, active, title, image_alt, link_type, link_url, link_page, link_article, link_target, link_no_follow`; `link_page` and `link_article` are slugs of the same site; the images are not part of the file |
 | Pages and articles | Button and batch action | Updates rows by `slug`; creates a row for an unknown slug, but only from a default-language file | `slug, active, title, sub_title, description, content, sub_content, meta_title, meta_keywords, meta_description, og_title, og_description, redirect, code_block, indexed, sitemap_change_frequency, sitemap_priority`, pages also `related_articles_title`; no images or related articles |
 

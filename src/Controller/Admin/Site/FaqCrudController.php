@@ -25,9 +25,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Service\Attribute\Required;
 
+use function array_slice;
+use function count;
 use function date;
 use function fclose;
 use function fopen;
+use function implode;
 use function in_array;
 use function iterator_to_array;
 use function preg_replace;
@@ -35,6 +38,9 @@ use function sprintf;
 
 class FaqCrudController extends AbstractSiteRootCrudController
 {
+    // how many FAQs without a slug the error message names
+    private const int NO_SLUG_LISTED = 10;
+
     private FaqItemCsv $faqItemCsv;
     private FaqItemRepository $faqItemRepository;
     private MessageBusHandler $messageBusHandler;
@@ -108,10 +114,30 @@ class FaqCrudController extends AbstractSiteRootCrudController
         $this->translatableListener->setTranslatableLocale($locale);
         $this->translatableListener->setTranslationFallback(false);
 
+        $faqs   = [];
         $faqIds = [];
+        $noSlug = [];
 
         foreach (iterator_to_array($query->execute()) as $faq) {
+            $faqs[]   = $faq;
             $faqIds[] = $faq->getId();
+
+            if ((string) $faq->getSlug() === '') {
+                $noSlug[] = (string) $faq->getTitle() ?: (string) $faq->getId();
+            }
+        }
+
+        // a row is found by the slug: a FAQ without one cannot be imported back
+        if ($noSlug) {
+            $this->addErrorFlash(
+                'FAQ_EXPORT.ERROR.NO_SLUG',
+                ['%FAQS%' => implode(', ', array_slice($noSlug, 0, self::NO_SLUG_LISTED)) . (count($noSlug) > self::NO_SLUG_LISTED ? ', ...' : '')],
+            );
+
+            return $this->redirectToRoute(
+                $this->admin->getRoutes()->get('list')->getDefault('_sonata_name'),
+                ['id' => $this->resolveSiteFromRootRequest($request)->getId(), 'tl' => $locale],
+            );
         }
 
         $items    = $this->faqItemRepository->findByFaqIds($faqIds);
@@ -123,9 +149,9 @@ class FaqCrudController extends AbstractSiteRootCrudController
         );
 
         return new StreamedResponse(
-            function () use ($items): void {
+            function () use ($faqs, $items): void {
                 $stream = fopen('php://output', 'w');
-                $this->faqItemCsv->write($items, $stream);
+                $this->faqItemCsv->write($faqs, $items, $stream);
                 fclose($stream);
             },
             Response::HTTP_OK,
@@ -169,7 +195,7 @@ class FaqCrudController extends AbstractSiteRootCrudController
                 if (!$errors = $result->errors) {
                     $this->addSuccessFlash(
                         'FAQ_IMPORT.FLASH.SUCCESS',
-                        ['%UPDATED%' => $result->updated, '%UNCHANGED%' => $result->unchanged],
+                        ['%CREATED%' => $result->created, '%UPDATED%' => $result->updated, '%UNCHANGED%' => $result->unchanged],
                     );
 
                     return $this->redirectToRoute(
