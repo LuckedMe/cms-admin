@@ -13,6 +13,7 @@ services:
         tags:
             -   name: sonata.admin
                 model_class: 'App\Entity\Log\Log'
+                controller: 'App\Controller\Admin\LogCrudController'
                 manager_type: orm
                 group: MENU_GROUP.SYSTEM
                 label: MENU.SYSTEM_LOG

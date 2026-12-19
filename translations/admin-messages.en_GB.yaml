@@ -366,6 +366,11 @@ LOG_ENTITY:
         ENTRY_ID: 'Entry Id'
         PAYLOAD: 'Payload'
 
+LOG_EXPORT:
+    BATCH:
+        LABEL: 'Export logs to CSV'
+    TOO_MANY: 'More than %max% logs match. Narrow the filters and export again.'
+
 CONTACT_ENTITY:
     SECTION:
         MAIN: 'Main'

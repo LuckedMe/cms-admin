@@ -7,6 +7,7 @@ namespace App\Admin\Log;
 use App\Admin\AbstractAdmin;
 use App\Admin\Traits\ConfigureAdminFullTrait;
 use App\Admin\Traits\ConfigureFilterAutocompleteSitesTrait;
+use App\Admin\Traits\LogCsvAdminTrait;
 use App\Contract\Dictionary\User\UserRole;
 use App\Entity\Log\Log;
 use App\Entity\Site\Site;
@@ -27,6 +28,7 @@ class LogAdmin extends AbstractAdmin
 {
     use ConfigureAdminFullTrait;
     use ConfigureFilterAutocompleteSitesTrait;
+    use LogCsvAdminTrait;
 
     protected function configureDefaultSortValues(array &$sortValues): void
     {
@@ -40,6 +42,7 @@ class LogAdmin extends AbstractAdmin
     {
         parent::configureRoutes($collection);
         $collection->remove('create');
+        $this->addLogCsvRoutes($collection);
     }
 
     protected function configureQuery(ProxyQueryInterface $query): ProxyQueryInterface

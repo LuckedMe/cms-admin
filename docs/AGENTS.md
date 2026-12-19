@@ -49,13 +49,14 @@ Further rules:
 
 ## CSV export and import
 
-Used for contacts (export), FAQ items, pages and articles. Behaviour is in `docs/superpowers/specs/*csv*` and `*batch-export*`.
+Used for contacts and logs (export), FAQ items, pages and articles. Behaviour is in `docs/superpowers/specs/*csv*` and `*batch-export*`.
 
 - The delimiter `;` and the enclosure `"` are `AbstractAdmin::CSV_DELIMITER` / `CSV_ENCLOSURE`, also used by `config/packages/sonata_exporter.yaml`. Never repeat the literals.
 - Layers: a format service that does not touch the database (`Service/Faq/FaqItemCsv`, `Service/Page/PageCsv`, with `Service/Csv/CsvFormat` for the BOM, the formula guard and the parser), an import command and handler (all or nothing: validate every row first, report every error with its line, then change), and `export` / `import` routes plus a batch action on the admin.
 - The batch action is `batchActionExport(ProxyQueryInterface $query, Request $request)` on the CRUD controller. Sonata has already narrowed the datagrid query to the selected rows, and the export reads that query. List "Export" before "Delete": `configureBatchActions` prepends it with `[...] + $actions`.
 - An admin that already overrides `configureRoutes()` or `getAccessMapping()` (`PageAdmin`) uses the helpers of `PageCsvAdminTrait` instead of a second override; the controllers share `PageCsvActionsTrait`.
 - The two contact lists (site list and general list) share `ContactCsvAdminTrait` (route, format, batch action) and `ContactCsvActionsTrait` (`exportAction`, `batchActionExport`); each controller implements `checkContactExportAccess()`: the site one adds the site voter, the general one relies on `ContactAdmin::configureQuery`, which limits a site manager to their sites.
+- The logs list uses `LogCsvAdminTrait` (route, format, batch action) and `LogCsvActionsTrait` (`exportAction`, `batchActionExport`, cap `LogExportRows::MAX_ROWS` = 10,000 with an error flash and a redirect to the list). `headers` and `payload` are never exported: the payload holds the API token.
 - Translatable fields (Gedmo): set the locale and `setTranslationFallback(false)` before the rows are loaded, so an untranslated cell is empty. New rows are created only in the default language.
 - A controller cannot call the protected `AbstractAdmin::trans()`; use `$this->admin->getTranslator()->trans($id, [], $this->admin->getTranslationDomain())`.
 - `PageVoter::UPDATE`, `VIEW` and `DELETE` support a page instance only. With a class subject (`AbstractPage::class`) only `LIST` and `CREATE` are supported; a check with `UPDATE` on the class is always denied.
