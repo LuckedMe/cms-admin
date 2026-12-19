@@ -94,7 +94,7 @@ class GetSitePageCollectionController extends AbstractController
 
         if ($user->isApiLogEnabled) {
             $context = ['siteId' => $user->siteId, 'request' => $httpRequest->query->all(), 'payload' => $user];
-            $logger->debug('aapi.site.page.collection', $logger::contextFromRequest($httpRequest, $context, $logId));
+            $logger->debug('api.site.page.collection', $logger::contextFromRequest($httpRequest, $context, $logId));
         }
 
         $dto = $messageBusHandler->handleQuery(
