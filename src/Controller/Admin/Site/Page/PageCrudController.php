@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin\Site\Page;
 
+use App\Contract\Dictionary\PageType;
 use App\Controller\Admin\Site\AbstractSiteRootCrudController;
+use App\Controller\Admin\Site\Page\Traits\PageCsvActionsTrait;
 use App\Entity\Page\AbstractPage;
 use App\Entity\Page\Page;
 use App\Message\Command\Site\UpdateSiteHomepageCommand;
@@ -20,6 +22,8 @@ use function current;
 
 class PageCrudController extends AbstractSiteRootCrudController
 {
+    use PageCsvActionsTrait;
+
     public function __construct(
         private readonly MessageBusHandler $messageBusHandler,
     ) {
@@ -53,6 +57,11 @@ class PageCrudController extends AbstractSiteRootCrudController
         );
 
         return $this->redirectToList();
+    }
+
+    protected function getPageType(): PageType
+    {
+        return PageType::Page;
     }
 
     protected function preList(Request $request): ?Response

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Admin\Site\Page;
 
 use App\Admin\Content\AbstractPageAdmin;
+use App\Admin\Traits\PageCsvAdminTrait;
 use App\Entity\Page\Page;
 use App\Exception\AppException;
 use Doctrine\ORM\QueryBuilder;
@@ -20,17 +21,20 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
  */
 class PageAdmin extends AbstractPageAdmin
 {
+    use PageCsvAdminTrait;
+
     protected function getAccessMapping(): array
     {
         return [
             'make-homepage' => 'MAKE_HOMEPAGE',
-        ];
+        ] + $this->csvAccessMapping();
     }
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
         parent::configureRoutes($collection);
         $collection->add('make-homepage', $this->getRouterIdParameter() . '/make-homepage');
+        $this->addCsvRoutes($collection);
     }
 
     protected function configureListFields(ListMapper $list): void

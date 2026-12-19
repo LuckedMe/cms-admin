@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Admin\Site\Page;
 
 use App\Admin\Content\AbstractPageAdmin;
+use App\Admin\Traits\PageCsvAdminTrait;
 use App\DTOFactory\Entity\Page\ArticleDetailsDTOFactory;
 use App\Entity\Page\Article;
 use FOS\CKEditorBundle\Form\Type\CKEditorType;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Form\FormMapper;
+use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -21,6 +23,19 @@ use Vich\UploaderBundle\Form\Type\VichImageType;
  */
 class ArticleAdmin extends AbstractPageAdmin
 {
+    use PageCsvAdminTrait;
+
+    protected function getAccessMapping(): array
+    {
+        return $this->csvAccessMapping();
+    }
+
+    protected function configureRoutes(RouteCollectionInterface $collection): void
+    {
+        parent::configureRoutes($collection);
+        $this->addCsvRoutes($collection);
+    }
+
     public const int IMAGE_DOWNLOAD_WIDTH  = 9999;
     public const int IMAGE_DOWNLOAD_HEIGHT = 9999;
 

@@ -389,6 +389,51 @@ FAQ_ENTITY:
         SHOW_TITLE: 'Choose "No" to hide the Faq Title on the front-end'
         ITEMS: ''
 
+PAGE_EXPORT:
+    BATCH:
+        LABEL: 'Export to CSV'
+
+PAGE_IMPORT:
+    TITLE:
+        PAGES: 'Import site pages from CSV'
+        ARTICLES: 'Import site articles from CSV'
+    BUTTON:
+        OPEN: 'Import CSV'
+        SUBMIT: 'Import'
+    LABEL:
+        FILE: 'CSV file'
+        DELIMITER: 'Delimiter'
+        ENCLOSURE: 'Enclosure'
+        ROW: 'Row'
+        ERROR: 'Error'
+    HELP:
+        LANGUAGE: 'The texts will be saved as the %LOCALE% version.'
+        COLUMNS: 'Columns: %COLUMNS%. Only "slug" is required, a missing column is not changed.'
+        UPDATE_ONLY: 'Rows are matched by "slug". Nothing is deleted. If any row has an error, nothing is changed.'
+        CREATE_DEFAULT: 'A row with an unknown slug is created (inactive unless "active" is 1).'
+        CREATE_OTHER: 'A row with an unknown slug is an error: new rows can be created only from a %DEFAULT% file.'
+    FLASH:
+        SUCCESS: 'Import done: %CREATED% created, %UPDATED% updated, %UNCHANGED% unchanged'
+    ERROR:
+        NOT_UTF8: 'The file is not UTF-8 encoded. In Excel save it as "CSV UTF-8".'
+        EMPTY: 'The file has no rows.'
+        NO_SLUG_COLUMN: 'The "slug" column is missing. Check that the delimiter and enclosure match the file.'
+        SAME_CHARACTERS: 'The delimiter and the enclosure must be different.'
+        UNKNOWN_COLUMN: 'Unknown columns: %COLUMNS%'
+        DUPLICATE_COLUMN: 'Repeated columns: %COLUMNS%'
+        COLUMN_COUNT: 'The number of cells differs from the number of columns.'
+        DUPLICATE_SLUG: 'The slug is used in an earlier row.'
+        INVALID_SLUG: 'The slug is empty or longer than 255 characters.'
+        SLUG_IN_OTHER_TYPE: 'This slug is used by a page / an article of the other kind on this site.'
+        SLUG_NOT_FOUND_IN_LOCALE: 'No row of this site has this slug. New rows can be created only from a file in the default language.'
+        INVALID_ACTIVE: '"active" must be 1 or 0.'
+        INVALID_INDEXED: '"indexed" must be 1 or 0.'
+        INVALID_SITEMAP_CHANGE_FREQUENCY: '"sitemap_change_frequency" must be one of: %VALUES%'
+        INVALID_SITEMAP_PRIORITY: '"sitemap_priority" must be one of: %VALUES%'
+        INVALID_REDIRECT: 'The redirect is not a valid URL.'
+        VALUE_TOO_LONG: 'The value of "%COLUMN%" is too long (the limit is %MAX%).'
+        HOMEPAGE_LOCKED: 'The homepage cannot be deactivated and its redirect cannot be changed.'
+
 FAQ_EXPORT:
     BATCH:
         LABEL: 'Export questions and answers to CSV'

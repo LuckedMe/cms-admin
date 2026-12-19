@@ -1,0 +1,8 @@
+{% if admin.hasRoute('import') and admin.hasAccess('import') %}
+    <li>
+        <a class="sonata-action-element" href="{{ admin.generateUrl('import') }}">
+            <i class="fas fa-upload" aria-hidden="true"></i>
+            {{ 'PAGE_IMPORT.BUTTON.OPEN'|trans({}, 'admin-messages') }}
+        </a>
+    </li>
+{% endif %}

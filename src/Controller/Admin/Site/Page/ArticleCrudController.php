@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin\Site\Page;
 
+use App\Contract\Dictionary\PageType;
 use App\Controller\Admin\Site\AbstractSiteRootCrudController;
+use App\Controller\Admin\Site\Page\Traits\PageCsvActionsTrait;
 use App\Entity\Page\AbstractPage;
 use App\Security\Voter\Admin\Site\PageVoter;
 use App\Security\Voter\VoterSubject;
@@ -13,6 +15,13 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ArticleCrudController extends AbstractSiteRootCrudController
 {
+    use PageCsvActionsTrait;
+
+    protected function getPageType(): PageType
+    {
+        return PageType::Article;
+    }
+
     protected function preList(Request $request): ?Response
     {
         $site = $this->resolveSiteFromRootRequest($request);

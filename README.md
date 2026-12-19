@@ -58,6 +58,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 - HTML e-mail templates (`templates/email/`) written with Inky markup and styled with Foundation for Emails (`assets/email/`, inlined at render time).
 - Per-site actions in the admin: reset the API token and clear the cache of the public website.
 - CSV export of the site contacts (button and batch action, selected or filtered rows); the contact context is split into one column per field.
+- CSV export (button and batch action) and import of a site's pages and articles: rows are matched by `slug`, unknown slugs are created from a default-language file; one language per file.
 - CSV export of a site's FAQ questions and answers and CSV import that updates them by `id` (one language per file; delimiter `;` and enclosure `"` are the defaults, both can be changed on the import page).
 
 ## Tech stack
