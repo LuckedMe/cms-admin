@@ -8,9 +8,12 @@ use App\Contract\Repository\FindByIdInterface;
 use App\Entity\Site\Banner;
 use App\Repository\Traits\PositionRepositoryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Uid\Uuid;
+
+use function array_map;
 
 /**
  * @extends ServiceEntityRepository<Banner>
@@ -32,6 +35,22 @@ class BannerRepository extends ServiceEntityRepository implements FindByIdInterf
     public function findOneById(Uuid $id): ?Banner
     {
         return $this->find($id);
+    }
+
+    /**
+     * @param list<Uuid> $ids
+     *
+     * @return list<Banner> the ones which belong to the site
+     */
+    public function findByIdsAndSiteId(array $ids, Uuid $siteId): array
+    {
+        return $this->createQueryBuilder('b')
+            ->andWhere('b.id IN (:ids)')
+            ->andWhere('b.site = :siteId')
+            ->setParameter('ids', array_map(static fn (Uuid $id) => $id->toBinary(), $ids), ArrayParameterType::BINARY)
+            ->setParameter('siteId', $siteId->toBinary())
+            ->getQuery()
+            ->getResult();
     }
 
     /**

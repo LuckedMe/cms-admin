@@ -382,6 +382,50 @@ CONTACT_EXPORT:
     BATCH:
         LABEL: 'Export contacts to CSV'
 
+BANNER_EXPORT:
+    BATCH:
+        LABEL: 'Export banners to CSV'
+
+BANNER_IMPORT:
+    TITLE: 'Import site banners from CSV'
+    BUTTON:
+        OPEN: 'Import CSV'
+        SUBMIT: 'Import'
+    LABEL:
+        FILE: 'CSV file'
+        DELIMITER: 'Delimiter'
+        ENCLOSURE: 'Enclosure'
+        ROW: 'Row'
+        ERROR: 'Error'
+    HELP:
+        LANGUAGE: 'The texts will be saved as the %LOCALE% version.'
+        COLUMNS: 'Columns: %COLUMNS%. Only "id" is required, a missing column is not changed. The images are not part of the file.'
+        UPDATE_ONLY: 'Only existing banners are updated, nothing is created or deleted. If any row has an error, nothing is changed.'
+    FLASH:
+        SUCCESS: 'Import done: %UPDATED% updated, %UNCHANGED% unchanged'
+    ERROR:
+        NOT_UTF8: 'The file is not UTF-8 encoded. In Excel save it as "CSV UTF-8".'
+        EMPTY: 'The file has no rows.'
+        NO_ID_COLUMN: 'The "id" column is missing. Check that the delimiter and enclosure match the file.'
+        SAME_CHARACTERS: 'The delimiter and the enclosure must be different.'
+        UNKNOWN_COLUMN: 'Unknown columns: %COLUMNS%'
+        DUPLICATE_COLUMN: 'Repeated columns: %COLUMNS%'
+        COLUMN_COUNT: 'The number of cells differs from the number of columns.'
+        INVALID_ID: 'The id is not a valid id.'
+        DUPLICATE_ID: 'The id is used in an earlier row.'
+        NOT_FOUND: 'No banner of this site has this id.'
+        TITLE_TOO_LONG: 'The title is longer than 255 characters.'
+        IMAGE_ALT_TOO_LONG: 'The image alt text is longer than 255 characters.'
+        LINK_URL_TOO_LONG: 'The link url is longer than 255 characters.'
+        INVALID_PRIORITY: 'The priority must be a whole number, 0 or greater.'
+        INVALID_ACTIVE: 'Active must be 1 or 0.'
+        INVALID_NO_FOLLOW: 'The no follow flag must be 1 or 0.'
+        INVALID_LINK_TYPE: 'The link type must be page, article, link or none.'
+        INVALID_LINK_TARGET: 'The link target must be _top or _blank.'
+        LINK_PAGE_NOT_FOUND: 'No page of this site has this slug.'
+        LINK_ARTICLE_NOT_FOUND: 'No article of this site has this slug.'
+        LINK_TARGET_REQUIRED: 'The link type needs its target: the page slug, the article slug or the link url.'
+
 FAQ_ENTITY:
     SECTION:
         MAIN: 'Main: %LOCALE%'

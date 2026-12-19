@@ -13,6 +13,7 @@ use App\Entity\Site\Banner;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Form\FormMapper;
+use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Vich\UploaderBundle\Form\Type\VichImageType;
 
@@ -27,6 +28,57 @@ class BannerAdmin extends AbstractAdmin
 
     public const int IMAGE_DOWNLOAD_WIDTH  = 9999;
     public const int IMAGE_DOWNLOAD_HEIGHT = 9999;
+
+    // CSV export / import of the banners of the site, see BannerCrudController
+    protected function configureRoutes(RouteCollectionInterface $collection): void
+    {
+        parent::configureRoutes($collection);
+        // "export" is removed for all admins by the parent
+        $collection->add('export');
+        $collection->add('import');
+    }
+
+    public function getExportFormats(): array
+    {
+        return ['csv'];
+    }
+
+    protected function getAccessMapping(): array
+    {
+        return ['import' => 'IMPORT'];
+    }
+
+    /**
+     * "Export to CSV" for the selected banners (or all the filtered ones), see BannerCrudController::batchActionExport.
+     */
+    protected function configureBatchActions(array $actions): array
+    {
+        $actions = parent::configureBatchActions($actions);
+
+        if ($this->hasRoute('export') && $this->hasAccess('export')) {
+            // "export" goes before "delete" (the + operator keeps the left array first)
+            $actions = [
+                'export' => [
+                    'label'              => 'BANNER_EXPORT.BATCH.LABEL',
+                    'translation_domain' => 'admin-messages',
+                    'ask_confirmation'   => false,
+                ],
+            ] + $actions;
+        }
+
+        return $actions;
+    }
+
+    protected function configureActionButtons(array $buttonList, string $action, ?object $object = null): array
+    {
+        $buttonList = parent::configureActionButtons($buttonList, $action, $object);
+
+        if ($action === 'list') {
+            $buttonList['import'] = ['template' => 'admin/CRUD/banner/button_import.html.twig'];
+        }
+
+        return $buttonList;
+    }
 
     protected function configureDefaultSortValues(array &$sortValues): void
     {

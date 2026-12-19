@@ -60,7 +60,7 @@ Multi-site content management back office (Sonata admin) with a JWT-secured JSON
 - CMS embeds (banner, contact us form `contact-us-form`, FAQ group, image gallery, sitemap) that can be inserted into content; the Twig templates are in `templates/cms-embed/`, the classes in `src/Service/CmsEmbed/`.
 - HTML e-mail templates (`templates/email/`) written with Inky markup and styled with Foundation for Emails (`assets/email/`, inlined at render time).
 - Per-site actions in the admin: reset the API token and clear the cache of the public website.
-- CSV export and import of site content: contacts and logs (export), FAQ questions and answers, pages and articles; export as a button and as a batch action, import updates rows (and creates pages and articles by `slug` from a default-language file). See [CSV export and import](#csv-export-and-import).
+- CSV export and import of site content: contacts and logs (export), FAQ questions and answers, banners, pages and articles; export as a button and as a batch action, import updates rows (and creates pages and articles by `slug` from a default-language file). See [CSV export and import](#csv-export-and-import).
 
 ## Tech stack
 
@@ -198,17 +198,18 @@ Production-only variables (`APP_IMAGE`, `APP_TAG`, `HTTP_PORT`, `RUN_MIGRATIONS`
 
 ### CSV export and import
 
-Available on the lists of a site in the admin (contacts, FAQs, pages, articles), on the general "Contacts" list and on the system logs list. Files are UTF-8 with a BOM (Excel opens Cyrillic correctly), the delimiter is `;` and the enclosure is `"` (`AbstractAdmin::CSV_DELIMITER` / `CSV_ENCLOSURE`; both can be changed on the import page). The translatable texts of FAQs, pages and articles are exported in the content language chosen with the language switcher of the list (`?tl=`): one language per file, untranslated cells are empty. Contacts and logs have no translations.
+Available on the lists of a site in the admin (contacts, FAQs, banners, pages, articles), on the general "Contacts" list and on the system logs list. Files are UTF-8 with a BOM (Excel opens Cyrillic correctly), the delimiter is `;` and the enclosure is `"` (`AbstractAdmin::CSV_DELIMITER` / `CSV_ENCLOSURE`; both can be changed on the import page). The translatable texts of FAQs, banners, pages and articles are exported in the content language chosen with the language switcher of the list (`?tl=`): one language per file, untranslated cells are empty. Contacts and logs have no translations.
 
 | List | Export | Import | Columns |
 |---|---|---|---|
 | Contacts (the site list and the general "Contacts" list) | Button and batch action, on both lists; a site manager exports only their own sites | No | `Created At`, `Site`, then one column per key of the contact context (the keys differ per row) |
 | Logs (System, Logs) | Button and batch action; at most 10,000 rows, above that the user is sent back to the list to narrow the filters; a site manager exports only their own sites | No | `Site`, `Message`, `Method`, `Url`, `Request`, `Response`, `Context`, `Created At`; the headers and the payload (it holds the API token) are not exported |
 | FAQs (one row per question) | Button and batch action | Updates rows by `id`; never creates or deletes | `id, faq_title, position, active, question, answer` |
+| Banners (one row per banner) | Button and batch action | Updates rows by `id`; never creates or deletes | `id, priority, active, title, image_alt, link_type, link_url, link_page, link_article, link_target, link_no_follow`; `link_page` and `link_article` are slugs of the same site; the images are not part of the file |
 | Pages and articles | Button and batch action | Updates rows by `slug`; creates a row for an unknown slug, but only from a default-language file | `slug, active, title, sub_title, description, content, sub_content, meta_title, meta_keywords, meta_description, og_title, og_description, redirect, code_block, indexed, sitemap_change_frequency, sitemap_priority`, pages also `related_articles_title`; no images or related articles |
 
 - The batch action "Export" is listed before "Delete": it exports the selected rows, or all the filtered ones with "select all". The export button exports all the rows matching the list filters.
-- Import is all or nothing: if any row has an error, nothing is changed and every error is listed with its line number. The file limit is 2 MB. In an import file only the key column is required, a missing column is not changed, and an empty text cell clears the value. For pages and articles an empty `indexed`, `sitemap_change_frequency` or `sitemap_priority` cell sets the default value.
+- Import is all or nothing: if any row has an error, nothing is changed and every error is listed with its line number. The file limit is 2 MB. In an import file only the key column is required, a missing column is not changed, and an empty text cell clears the value. For banners an empty `title`, `image_alt` or link cell clears the value, and a link type needs its target (page slug, article slug or url). For pages and articles an empty `indexed`, `sitemap_change_frequency` or `sitemap_priority` cell sets the default value.
 - A text cell starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading `'` on export so a spreadsheet does not run it as a formula; the import removes it.
 - The design documents are in [docs/superpowers/specs](./docs/superpowers/specs).
 
@@ -259,7 +260,7 @@ src/
 ├── Message/, MessageHandler/   Command, Query and Event messages and handlers
 ├── Contract/              Interfaces (messages, repositories, DTOs, requests) and dictionaries
 ├── Security/, Repository/, Serializer/, Validator/, ValueObject/, Twig/
-├── Service/               CmsEmbed, Csv (CSV helper), Faq / Page (CSV export and import), Contact / Log (CSV export, log writer), ...
+├── Service/               CmsEmbed, Csv (CSV helper), Faq / Banner / Page (CSV export and import), Contact / Log (CSV export, log writer), ...
 config/                    Symfony config; config/admin/*.yaml registers Sonata admins
 assets/                    SCSS, images, CKEditor plugins (built by Webpack Encore), e-mail stylesheet
 migrations/                Doctrine migrations
@@ -267,7 +268,7 @@ migrations/                Doctrine migrations
 Dockerfile                 Production image (targets: app, nginx)
 ```
 
-CSV export and import follow the same layers: a format service (`Service/Faq/FaqItemCsv`, `Service/Page/PageCsv`, `Service/Contact/ContactExportRows`, `Service/Log/LogExportRows`), an import command (FAQs, pages and articles only) with its handler (`Message/Command/Site/ImportSite*Command`, `MessageHandler/Command/Site/ImportSite*Handler`), and the actions on the admin and its CRUD controller (`export`, `import`, `batchActionExport`).
+CSV export and import follow the same layers: a format service (`Service/Faq/FaqItemCsv`, `Service/Banner/BannerCsv`, `Service/Page/PageCsv`, `Service/Contact/ContactExportRows`, `Service/Log/LogExportRows`), an import command (FAQs, banners, pages and articles only) with its handler (`Message/Command/Site/ImportSite*Command`, `MessageHandler/Command/Site/ImportSite*Handler`), and the actions on the admin and its CRUD controller (`export`, `import`, `batchActionExport`).
 
 Message buses (`config/packages/messenger.yaml`): `command.bus` (default, wraps handlers in a Doctrine transaction), `query.bus`, `event.bus` (handlers optional).
 
@@ -320,6 +321,7 @@ Problems documented for the production build and start (webpack out of memory, m
 
 - **Build killed with exit 137 on a small VPS**: enable swap or lower the webpack heap, for example `--build-arg NODE_MAX_OLD_SPACE=1024`.
 - **`network reverse-proxy declared as external, but could not be found`**: create the external networks, see [Prerequisites](#prerequisites).
+- **A new admin route or batch action does not show up in the admin** (for example the CSV `export` / `import` of a list): Sonata keeps its own route cache, run `docker compose exec -T php-fpm bin/console cache:clear` (`make cache-clear`).
 - **Locale changes have no effect in production**: restart php-fpm so the cache is rebuilt with the new `LOCALES`.
 
 ## Documentation index
