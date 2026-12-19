@@ -65,14 +65,14 @@
                     </tr>
                 {% endif %}
 
-                {% if object.content %}
+                {% if object.context %}
                     <tr>
-                        <td valign="top"><strong>{{ 'LOG_ENTITY.LABEL.CONTENT'|trans({}, 'admin-messages') }}:</strong>
+                        <td valign="top"><strong>{{ 'LOG_ENTITY.LABEL.CONTEXT'|trans({}, 'admin-messages') }}:</strong>
                         </td>
                     </tr>
                     <tr>
                         <td style="max-width: 300px; overflow-wrap: break-word; white-space: normal;">
-                            {{ object.content|striptags|nl2br }}
+                            {{ object.context|striptags|nl2br }}
                         </td>
                     </tr>
                     <tr style="height: 10px">

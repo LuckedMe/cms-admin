@@ -38,7 +38,7 @@ class MonologDbHandler extends AbstractProcessingHandler
     public const string CONTEXT_HEADERS  = 'headers';
     public const string CONTEXT_REQUEST  = 'request';
     public const string CONTEXT_RESPONSE = 'response';
-    public const string CONTEXT_CONTENT  = 'content';
+    public const string CONTEXT_CONTEXT  = 'context';
     public const string CONTEXT_PAYLOAD  = 'payload';
 
     /** Columns update() may change; "id", "created_at" and "updated_at" are managed by the handler. */
@@ -50,7 +50,7 @@ class MonologDbHandler extends AbstractProcessingHandler
         self::CONTEXT_HEADERS,
         self::CONTEXT_REQUEST,
         self::CONTEXT_RESPONSE,
-        self::CONTEXT_CONTENT,
+        self::CONTEXT_CONTEXT,
         self::CONTEXT_PAYLOAD,
     ];
 
@@ -58,7 +58,7 @@ class MonologDbHandler extends AbstractProcessingHandler
         self::CONTEXT_HEADERS,
         self::CONTEXT_REQUEST,
         self::CONTEXT_RESPONSE,
-        self::CONTEXT_CONTENT,
+        self::CONTEXT_CONTEXT,
         self::CONTEXT_PAYLOAD,
     ];
 
@@ -124,7 +124,7 @@ class MonologDbHandler extends AbstractProcessingHandler
                 'headers'    => $this->prepareContext($context['headers'] ?? null),
                 'request'    => $this->prepareContext($context['request'] ?? null),
                 'response'   => $this->prepareContext($context['response'] ?? null),
-                'content'    => $this->prepareContext($context['content'] ?? null),
+                'context'    => $this->prepareContext($context['context'] ?? null),
                 'payload'    => $this->prepareContext($context['payload'] ?? null),
             ], [
                 'id'         => ParameterType::BINARY,

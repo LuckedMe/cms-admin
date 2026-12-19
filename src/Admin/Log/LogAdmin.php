@@ -74,7 +74,7 @@ class LogAdmin extends AbstractAdmin
         $this->configureFilterFieldText($filter, 'headers', 'LOG_ENTITY.LABEL.HEADERS');
         $this->configureFilterFieldText($filter, 'response', 'LOG_ENTITY.LABEL.RESPONSE');
         $this->configureFilterFieldText($filter, 'entryId', 'LOG_ENTITY.LABEL.ENTRY_ID');
-        $this->configureFilterFieldText($filter, 'content', 'LOG_ENTITY.LABEL.CONTENT');
+        $this->configureFilterFieldText($filter, 'context', 'LOG_ENTITY.LABEL.CONTEXT');
         $this->configureFilterFieldText($filter, 'payload', 'LOG_ENTITY.LABEL.PAYLOAD');
 
         $this->configureFilterFieldCreatedAtDateRange($filter);
@@ -86,11 +86,11 @@ class LogAdmin extends AbstractAdmin
         $this->configureListFieldText($list, 'site.domain', 'LOG_ENTITY.LABEL.SITE');
         $this->configureListFieldText(
             $list,
-            'content-virtual',
-            'LOG_ENTITY.LABEL.CONTENT',
+            'context-virtual',
+            'LOG_ENTITY.LABEL.CONTEXT',
             [
                 'virtual_field' => true,
-                'template'      => 'admin/CRUD/log/list__content.html.twig',
+                'template'      => 'admin/CRUD/log/list__context.html.twig',
             ]
         );
 

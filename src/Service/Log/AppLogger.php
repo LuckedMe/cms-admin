@@ -65,7 +65,7 @@ readonly class AppLogger
             'request'  => $context[MonologDbHandler::CONTEXT_REQUEST] ?? null,
             'headers'  => $context[MonologDbHandler::CONTEXT_HEADERS] ?? null,
             'response' => $context[MonologDbHandler::CONTEXT_RESPONSE] ?? null,
-            'content'  => $context[MonologDbHandler::CONTEXT_CONTENT] ?? null,
+            'context'  => $context[MonologDbHandler::CONTEXT_CONTEXT] ?? null,
             'payload'  => $context[MonologDbHandler::CONTEXT_PAYLOAD] ?? null,
         ];
     }

@@ -40,8 +40,8 @@ class Log extends AbstractEntity
     #[ORM\Column(name: 'response', type: Types::TEXT, length: 65535, nullable: true)]
     private ?string $response = null;
 
-    #[ORM\Column(name: 'content', type: Types::TEXT, length: 65535, nullable: true)]
-    private ?string $content = null;
+    #[ORM\Column(name: 'context', type: Types::TEXT, length: 65535, nullable: true)]
+    private ?string $context = null;
 
     #[ORM\Column(name: 'payload', type: Types::TEXT, length: 65535, nullable: true)]
     private ?string $payload = null;
@@ -129,14 +129,14 @@ class Log extends AbstractEntity
         return $this;
     }
 
-    public function getContent(): ?string
+    public function getContext(): ?string
     {
-        return $this->content;
+        return $this->context;
     }
 
-    public function setContent(?string $content): static
+    public function setContext(?string $context): static
     {
-        $this->content = $content;
+        $this->context = $context;
 
         return $this;
     }

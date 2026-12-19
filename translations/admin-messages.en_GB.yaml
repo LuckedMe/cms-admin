@@ -362,7 +362,7 @@ LOG_ENTITY:
         REQUEST: 'Request'
         HEADERS: 'Headers'
         RESPONSE: 'Response'
-        CONTENT: 'Content'
+        CONTEXT: 'Context'
         ENTRY_ID: 'Entry Id'
         PAYLOAD: 'Payload'
 
