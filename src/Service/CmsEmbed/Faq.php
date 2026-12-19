@@ -50,7 +50,7 @@ class Faq extends AbstractCmsEmbed
                 $rows[] = !$this->isActive() ? '(inactive)' : null;
                 $label  = implode(' ', array_filter($rows));
 
-                $items[]  = [$label ?: (self::ID . ':: ' . (string) $faq->getId()), (string) $faq->getId()];
+                $items[]  = [$label ?: (self::ID . ':: ' . (string) $faq->getId()), (string) $faq->getSlug()];
                 $labels[] = $label;
             }
 
@@ -82,7 +82,7 @@ class Faq extends AbstractCmsEmbed
 
         return array_merge($params, [
             [
-                'id'           => 'faq-id',
+                'id'           => 'faq-slug',
                 'type'         => 'select',
                 'label'        => static::LABEL,
                 'default'      => null,
